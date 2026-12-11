@@ -3427,6 +3427,63 @@ export const FACTORY = [
     volume:0.68,
   }),
 
+  // ── NOVA DEMO (3 preset gratuiti usati dal progetto demo in /demo) ─────────
+  // Tutti con inviluppi PER-OSCILLATORE espliciti: l'ADSR globale (attack/
+  // release) non basta, perché DEFAULTS definisce già osc1Attack ecc. e quelli
+  // hanno la precedenza (vedi progEnv in SynthEngine.js).
+  P("NOVA DEEP DRIFT",{ // pad profondo e lento: 3 osc, attacco ~1s, coda ~2.5s, riverbero grande
+    osc1Wave:"Saw", osc1Mix:0.55, osc1Detune:-0.10, osc1Pan:-0.3,
+    osc1Attack:1.1, osc1Hold:0, osc1Decay:1.2, osc1Sustain:0.85, osc1Release:2.4,
+    osc2Wave:"Saw", osc2Mix:0.55, osc2Detune:0.10, osc2Pan:0.3,
+    osc2Attack:1.3, osc2Hold:0, osc2Decay:1.2, osc2Sustain:0.85, osc2Release:2.6,
+    osc3Wave:"Triangle", osc3Mix:0.40, osc3Pan:0,
+    osc3Attack:1.6, osc3Hold:0, osc3Decay:1.0, osc3Sustain:0.90, osc3Release:3.0,
+    subMix:0.35, subAttack:1.1, subDecay:1.0, subSustain:0.90, subRelease:2.4,
+    attack:1.1, decay:1.2, sustain:0.85, release:2.4,
+    filterCutoff:0.58, filterResonance:0.12, filterType:"lowpass",
+    eqLow:0.55, eqMid:0.48, eqHigh:0.5,
+    chorus:0.55, chorusRate:0.25, chorusDepth:0.5,
+    delayMix:0.12, delayTime:0.52, delayFeedback:0.4,
+    reverbMix:0.6, reverbType:"bigplate", reverbDecay:0.93,
+    stereoWidth:0.5,
+    volume:0.72,
+  }),
+
+  P("NOVA GLIDE LEAD",{ // lead monofonico legato con portamento lungo e vibrato che sboccia
+    osc1Wave:"Saw", osc1Mix:0.75, osc1Detune:-0.08, osc1Pan:-0.2,
+    osc1Attack:0.12, osc1Hold:0, osc1Decay:0.6, osc1Sustain:0.85, osc1Release:1.1,
+    osc2Wave:"Triangle", osc2Mix:0.55, osc2Detune:0.08, osc2Pan:0.2,
+    osc2Attack:0.12, osc2Hold:0, osc2Decay:0.6, osc2Sustain:0.85, osc2Release:1.1,
+    osc3Wave:"Sine", osc3Mix:0.30, osc3Pan:0,
+    osc3Attack:0.15, osc3Hold:0, osc3Decay:0.6, osc3Sustain:0.9, osc3Release:1.2,
+    subMix:0.12, subAttack:0.12, subDecay:0.6, subSustain:0.85, subRelease:1.0,
+    attack:0.12, decay:0.6, sustain:0.85, release:1.1,
+    monophonic:true, portamento:0.22,
+    filterCutoff:0.7, filterResonance:0.15, filterType:"lowpass",
+    filterEnvAmount:0.25, filterEnvAttack:0.25, filterEnvDecay:0.9, filterEnvSustain:0.55,
+    lfoRate:5.0, lfoDepth:0.06, lfoTarget:"Pitch", lfoDelay:0.6, lfoFadeTime:0.8,
+    chorus:0.3, chorusRate:0.4, chorusDepth:0.3,
+    delayMix:0.3, delayTime:0.78, delayFeedback:0.45,
+    reverbMix:0.45, reverbType:"bigplate", reverbDecay:0.85,
+    stereoWidth:0.3,
+    volume:0.8,
+  }),
+
+  P("NOVA TRIBAL ECHO",{ // percussione tonale "log drum" con eco sincronizzato (per le tracce tribali)
+    osc1Wave:"Triangle", osc1Mix:0.9, osc1Pan:-0.1,
+    osc1Attack:0.002, osc1Hold:0, osc1Decay:0.22, osc1Sustain:0.0, osc1Decay2:0, osc1Sustain2:0.0, osc1Release:0.12,
+    osc2Wave:"Sine", osc2Mix:0.6, osc2Pan:0.1,
+    osc2Attack:0.002, osc2Hold:0, osc2Decay:0.30, osc2Sustain:0.0, osc2Decay2:0, osc2Sustain2:0.0, osc2Release:0.14,
+    osc3Wave:"Triangle", osc3Mix:0.2, osc3Pan:0,
+    osc3Attack:0.001, osc3Hold:0, osc3Decay:0.08, osc3Sustain:0.0, osc3Decay2:0, osc3Sustain2:0.0, osc3Release:0.06,
+    attack:0.002, decay:0.22, sustain:0.0, release:0.12,
+    filterCutoff:0.55, filterResonance:0.2, filterType:"lowpass",
+    delayMix:0.45, delayTime:0.52, delayFeedback:0.55,
+    reverbMix:0.35, reverbType:"hall", reverbDecay:0.8,
+    stereoWidth:0.4,
+    volume:0.85,
+  }),
+
 ];
 
 // ─── PREMIUM flag: aggiunge p.premium=true ai preset premium ─────────────────

@@ -377,7 +377,7 @@ const CATEGORY_ORDER = [
   "VIBRANIAM ORIGINALS", "ABSYNTH FX COLLECTION", "VIBRANIAM STRATOS",
 ];
 
-// Categoria per ogni indice del FACTORY array (221 preset totali: 155 + 66 VIBRANIAM STRATOS)
+// Categoria per ogni indice del FACTORY array (224 preset totali: 155 + 66 VIBRANIAM STRATOS + 3 NOVA DEMO)
 const FACTORY_CATS = [
   ...Array(20).fill("LEAD"),                          // 0-19  LEADS
   ...Array(20).fill("STRINGS & PAD"),                  // 20-39 PADS
@@ -399,6 +399,7 @@ const FACTORY_CATS = [
   "STRINGS & PAD","STRINGS & PAD","STRINGS & PAD",     // 149-151 VOCAL PAD AAH, BRASS ENSEMBLE, GHOST VOICES
   "FX & AMBIENT","FX & AMBIENT","FX & AMBIENT",        // 152-154 DIGITAL STORM, BELL TOWER WT, SOFT DREAMSCAPE
   ...Array(66).fill("VIBRANIAM STRATOS"),              // 155-220 VIBRANIAM STRATOS (6 gruppi x 11)
+  ...Array(3).fill("VIBRANIAM ORIGINALS"),             // 221-223 NOVA DEEP DRIFT, NOVA GLIDE LEAD, NOVA TRIBAL ECHO (demo)
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────
