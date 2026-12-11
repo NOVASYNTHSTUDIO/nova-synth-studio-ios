@@ -823,6 +823,8 @@ export class MultiTrackRecorder {
   _pickMime() {
     if (MediaRecorder.isTypeSupported("audio/webm;codecs=opus")) return "audio/webm;codecs=opus";
     if (MediaRecorder.isTypeSupported("audio/ogg;codecs=opus"))  return "audio/ogg;codecs=opus";
+    // iOS/Safari (WKWebView): niente webm/ogg, solo MP4/AAC.
+    if (MediaRecorder.isTypeSupported("audio/mp4")) return "audio/mp4";
     return "audio/webm";
   }
 

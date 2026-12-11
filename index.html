@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
   <meta name="theme-color" content="#111114"/>
   <meta name="apple-mobile-web-app-capable" content="yes"/>
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
@@ -32,6 +32,9 @@
       -webkit-tap-highlight-color: transparent;
     }
     #root { min-height: 100vh; }
+    /* iPhone/iPad: tieni i contenuti fuori da notch, Dynamic Island e barra Home
+       (env() vale 0 su Android/desktop: nessun effetto altrove) */
+    body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
     /* Scrollbar dark */
     ::-webkit-scrollbar { width: 4px; }
     ::-webkit-scrollbar-track { background: #111114; }
