@@ -8,6 +8,7 @@ Sequenza completa (circa 2 minuti e mezzo) fatta apposta per l'app: pad lunghi e
 |---|---|
 | `NOVA_Demo_Andalusian_Drift.nova-project.json` | **Progetto completo**: note, suoni, batteria, song. Si apre con PROGETTI → IMPORTA FILE (serve la build con la PR che aggiunge il pulsante). |
 | `NOVA_Demo_Andalusian_Drift.mid` | **Piano B** per la build che hai già su TestFlight: solo note e batteria (senza suoni). Si apre con IMPORTA MIDI. |
+| `NOVA_Demo_Andalusian_Drift.mp3` | **Ascolto da PC**: registrazione della demo suonata dal motore vero dell'app (in tempo reale, con echi e riverbero), 2:35. Basta fare doppio clic. |
 | `build-demo.mjs` | Lo script che genera i due file (per modificare note/batteria: `node demo/build-demo.mjs`). |
 
 ## Come aprire il progetto completo (build nuova)
