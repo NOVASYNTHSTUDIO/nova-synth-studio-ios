@@ -1,0 +1,14 @@
+{
+  "appId": "com.vibraniam.novasynth",
+  "appName": "NOVA Synth",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#111114",
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 0
+    }
+  }
+}

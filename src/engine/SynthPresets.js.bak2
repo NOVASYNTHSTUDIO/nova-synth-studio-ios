@@ -1,0 +1,2231 @@
+/**
+ * ============================================================
+ *  NOVA  —  SynthPresets.js  v2.0
+ *  120 preset professionali divisi per categoria
+ * ============================================================
+ */
+
+export const WAVE_TYPES = {
+  Saw:"sawtooth", Square:"square", Triangle:"triangle", Sine:"sine",
+};
+
+export const FREQ = {};
+for (let m = 36; m <= 96; m++) FREQ[m] = 440 * Math.pow(2, (m - 69) / 12);
+export const REF_FREQ = 261.63;
+
+export const KEY_MAP = {
+  z:60,s:61,x:62,d:63,c:64,v:65,g:66,b:67,h:68,n:69,j:70,m:71,
+  q:72,"2":73,w:74,"3":75,e:76,r:77,"5":78,t:79,"6":80,y:81,"7":82,u:83,
+  ",":72,l:73,".":74,";":75,
+};
+
+export const DEFAULTS = {
+  osc1Wave:"Saw",  osc1Mix:0.85, osc1Detune:0, osc1Pan:-0.2, osc1FilterFreq:0, osc1Drive:0, osc1ChorusDepth:0, osc1ChorusRate:0.5,
+  osc2Wave:"Saw",  osc2Mix:0.0,  osc2Detune:0, osc2Pan: 0.0, osc2FilterFreq:0, osc2Drive:0, osc2ChorusDepth:0, osc2ChorusRate:0.5,
+  osc3Wave:"Sine", osc3Mix:0.0,  osc3Detune:0, osc3Pan: 0.2, osc3FilterFreq:0, osc3Drive:0, osc3ChorusDepth:0, osc3ChorusRate:0.5,
+  subMix:0.0,
+  // ADSR globale (usato come fallback se per-OSC non definito)
+  attack:0.03, decay:0.12, sustain:0.80, release:0.35,
+  // ADSR per oscillatore (indipendenti)
+  osc1Attack:0.03, osc1Hold:0, osc1Decay:0.12, osc1Sustain:0.80, osc1Decay2:0, osc1Sustain2:0, osc1Release:0.35,
+  osc2Attack:0.03, osc2Hold:0, osc2Decay:0.12, osc2Sustain:0.80, osc2Decay2:0, osc2Sustain2:0, osc2Release:0.35,
+  osc3Attack:0.03, osc3Hold:0, osc3Decay:0.12, osc3Sustain:0.80, osc3Decay2:0, osc3Sustain2:0, osc3Release:0.35,
+  subAttack: 0.03, subDecay: 0.12, subSustain: 0.80, subRelease: 0.35,
+  lfoRate:0.5, lfoDepth:0.0, lfoTarget:"Pitch",
+  filterCutoff:1.0, filterResonance:0.0,
+  eqLow:0.5, eqMid:0.5, eqHigh:0.5,
+  chorus:0.0, chorusRate:0.5, chorusDepth:0.0,
+  delayMix:0.0, delayTime:0.35, delayFeedback:0.35,
+  multiTapMix:0.0, multiTapBPM:120, multiTapTaps:3,
+  flangerMix:0.0, flangerDepth:0.5, flangerRate:0.5,
+  distortionMix:0.0, distortionDrive:0.5,
+  reverbMix:0.0, reverbType:"plate", reverbDecay:0.6, reverbPreDelay:0.02,
+  // ON/OFF per oscillatore
+  osc1Active:true, osc2Active:true, osc3Active:true, subActive:true,
+  // Leslie profondita' (0=minima 1=massima)
+  leslieDepth:0.7,
+  leslieMode:0, pitchBendRange:2, pitchBendValue:0, volume:0.85,
+  // Nuovi FX
+  // Noise Oscillator
+  noiseMix:0.0, noiseColor:0.5, noiseQ:0.8, noiseTune:0,
+  // Soft Saturation
+  softSatAmount:0.1,
+  stereoWidth:0.0,
+  shimmerAmount:0.0,
+  ringMix:0.0, ringFreq:440,
+  wavefoldMix:0.0, wavefoldAmount:0.5,
+  granularMix:0.0, granularFreeze:0.85,
+  combMix:0.0, combFreq:220, combFeedback:0.7,
+  pitchMix:0.0, pitchShift:0,
+  bitMix:0.0, bitDepth:8,
+  autoPanMix:0.0, autoPanRate:1.0, autoPanDepth:0.8,
+  formantMix:0.0, formantVowel:0,
+  // FM Synthesis (OSC2 modula la frequenza di OSC1)
+  fmAmount:0, fmRatio:1.0, fmEnvelope:0, fmFeedback:0,
+  // Filter Envelope
+  filterEnvAmount:0, filterEnvAttack:0.05, filterEnvDecay:0.3, filterEnvSustain:0.3,
+};
+
+// ─── Shorthand per preset (tutti i campi non specificati prendono DEFAULTS) ──
+const P = (name, o) => ({ name, ...o });
+const DEF = DEFAULTS;
+
+export const FACTORY = [
+
+  // ════════════════════════════════════════════════════════
+  //  LEADS  (20)
+  // ════════════════════════════════════════════════════════
+
+  P("MOOG LEAD",{
+    osc1Wave:"Saw",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.5,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.1,
+    attack:0.01,decay:0.18,sustain:0.75,release:0.25,
+    filterCutoff:0.72,filterResonance:0.25,
+    eqLow:0.5,eqMid:0.6,eqHigh:0.5,
+    chorus:0.0,delayMix:0.1,delayTime:0.3,delayFeedback:0.3,
+    reverbMix:0.1,reverbType:"plate",reverbDecay:0.4,
+    distortionMix:0.05,leslieMode:0,volume:0.85,
+  }),
+
+  P("JUPITER LEAD",{
+    osc1Wave:"Saw",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.7,osc2Detune:0.08,
+    osc3Wave:"Square",osc3Mix:0.3,osc3Detune:0,subMix:0.0,
+    attack:0.01,decay:0.15,sustain:0.80,release:0.3,
+    filterCutoff:0.85,filterResonance:0.15,
+    eqLow:0.5,eqMid:0.55,eqHigh:0.55,
+    chorus:0.4,chorusRate:0.6,chorusDepth:0.3,
+    delayMix:0.15,delayTime:0.375,delayFeedback:0.35,
+    reverbMix:0.12,reverbType:"plate",reverbDecay:0.45,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("PROPHET LEAD",{
+    osc1Wave:"Saw",osc1Mix:0.9,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.6,osc2Detune:0.05,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.0,
+    attack:0.02,decay:0.2,sustain:0.70,release:0.35,
+    filterCutoff:0.78,filterResonance:0.2,
+    eqLow:0.48,eqMid:0.55,eqHigh:0.52,
+    chorus:0.2,chorusRate:0.4,chorusDepth:0.2,
+    delayMix:0.2,delayTime:0.333,delayFeedback:0.4,
+    reverbMix:0.15,reverbType:"plate",reverbDecay:0.5,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("TB303 ACID",{
+    osc1Wave:"Saw",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.0,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.2,
+    attack:0.005,decay:0.25,sustain:0.2,release:0.15,
+    filterCutoff:0.55,filterResonance:0.6,
+    eqLow:0.55,eqMid:0.5,eqHigh:0.45,
+    chorus:0.0,delayMix:0.1,delayTime:0.25,delayFeedback:0.3,
+    reverbMix:0.05,reverbType:"plate",reverbDecay:0.3,
+    distortionMix:0.15,distortionDrive:0.6,leslieMode:0,volume:0.85,
+  }),
+
+  P("CS80 LEAD",{
+    osc1Wave:"Saw",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.8,osc2Detune:0.06,
+    osc3Wave:"Square",osc3Mix:0.3,osc3Detune:0,subMix:0.15,
+    attack:0.05,decay:0.3,sustain:0.85,release:0.5,
+    filterCutoff:0.80,filterResonance:0.18,
+    eqLow:0.52,eqMid:0.58,eqHigh:0.5,
+    chorus:0.3,chorusRate:0.5,chorusDepth:0.25,
+    delayMix:0.1,delayTime:0.4,delayFeedback:0.35,
+    reverbMix:0.2,reverbType:"plate",reverbDecay:0.55,
+    distortionMix:0.05,leslieMode:0,volume:0.85,
+  }),
+
+  P("SUPERSAW LEAD",{
+    osc1Wave:"Saw",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.9,osc2Detune:0.1,
+    osc3Wave:"Saw",osc3Mix:0.8,osc3Detune:0.06,subMix:0.0,
+    attack:0.02,decay:0.1,sustain:0.9,release:0.4,
+    filterCutoff:0.9,filterResonance:0.1,
+    eqLow:0.5,eqMid:0.5,eqHigh:0.6,
+    chorus:0.5,chorusRate:0.8,chorusDepth:0.4,
+    delayMix:0.2,delayTime:0.25,delayFeedback:0.4,
+    reverbMix:0.2,reverbType:"plate",reverbDecay:0.5,
+    distortionMix:0.0,leslieMode:0,volume:0.82,
+  }),
+
+  P("SYNC LEAD",{
+    osc1Wave:"Saw",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.8,osc2Detune:0.15,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.0,
+    attack:0.01,decay:0.12,sustain:0.8,release:0.2,
+    filterCutoff:0.88,filterResonance:0.35,
+    eqLow:0.45,eqMid:0.6,eqHigh:0.58,
+    chorus:0.15,delayMix:0.12,delayTime:0.3,delayFeedback:0.35,
+    reverbMix:0.1,reverbType:"plate",reverbDecay:0.4,
+    distortionMix:0.08,leslieMode:0,volume:0.85,
+  }),
+
+  P("SCREAMING LEAD",{
+    osc1Wave:"Saw",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.6,osc2Detune:0.04,
+    osc3Wave:"Saw",osc3Mix:0.4,osc3Detune:0.08,subMix:0.0,
+    attack:0.005,decay:0.08,sustain:0.9,release:0.2,
+    filterCutoff:0.92,filterResonance:0.3,
+    eqLow:0.45,eqMid:0.65,eqHigh:0.62,
+    chorus:0.1,delayMix:0.15,delayTime:0.333,delayFeedback:0.4,
+    reverbMix:0.08,reverbType:"plate",reverbDecay:0.35,
+    distortionMix:0.35,distortionDrive:0.7,leslieMode:0,volume:0.80,
+  }),
+
+  P("PWM LEAD",{
+    osc1Wave:"Square",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.8,osc2Detune:0.07,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.0,
+    attack:0.02,decay:0.15,sustain:0.85,release:0.3,
+    filterCutoff:0.75,filterResonance:0.2,
+    eqLow:0.5,eqMid:0.55,eqHigh:0.5,
+    chorus:0.35,chorusRate:0.7,chorusDepth:0.35,
+    delayMix:0.18,delayTime:0.375,delayFeedback:0.38,
+    reverbMix:0.15,reverbType:"plate",reverbDecay:0.45,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("FUNKY LEAD",{
+    osc1Wave:"Square",osc1Mix:0.9,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.4,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.15,
+    attack:0.005,decay:0.2,sustain:0.5,release:0.2,
+    filterCutoff:0.65,filterResonance:0.4,
+    eqLow:0.55,eqMid:0.6,eqHigh:0.5,
+    chorus:0.15,delayMix:0.1,delayTime:0.25,delayFeedback:0.25,
+    reverbMix:0.08,reverbType:"plate",reverbDecay:0.3,
+    distortionMix:0.1,leslieMode:0,volume:0.85,
+  }),
+
+  P("ARP ODYSSEY",{
+    osc1Wave:"Saw",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.7,osc2Detune:0.02,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.0,
+    attack:0.01,decay:0.22,sustain:0.65,release:0.3,
+    filterCutoff:0.70,filterResonance:0.28,
+    eqLow:0.5,eqMid:0.58,eqHigh:0.52,
+    chorus:0.1,delayMix:0.12,delayTime:0.3,delayFeedback:0.3,
+    reverbMix:0.12,reverbType:"plate",reverbDecay:0.4,
+    distortionMix:0.08,leslieMode:0,volume:0.85,
+  }),
+
+  P("KORG MS20",{
+    osc1Wave:"Saw",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.6,osc2Detune:0.03,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.2,
+    attack:0.008,decay:0.3,sustain:0.6,release:0.25,
+    filterCutoff:0.62,filterResonance:0.45,
+    eqLow:0.55,eqMid:0.55,eqHigh:0.48,
+    chorus:0.0,delayMix:0.08,delayTime:0.28,delayFeedback:0.28,
+    reverbMix:0.08,reverbType:"plate",reverbDecay:0.35,
+    distortionMix:0.12,distortionDrive:0.55,leslieMode:0,volume:0.85,
+  }),
+
+  P("FLANGER LEAD",{
+    osc1Wave:"Saw",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.6,osc2Detune:0.05,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.0,
+    attack:0.01,decay:0.15,sustain:0.82,release:0.3,
+    filterCutoff:0.85,filterResonance:0.1,
+    eqLow:0.5,eqMid:0.5,eqHigh:0.55,
+    chorus:0.0,flangerMix:0.6,flangerDepth:0.7,flangerRate:0.4,
+    delayMix:0.1,delayTime:0.333,delayFeedback:0.35,
+    reverbMix:0.1,reverbType:"plate",reverbDecay:0.4,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("PORTAMENTO LEAD",{
+    osc1Wave:"Saw",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Sine",osc2Mix:0.3,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.1,
+    attack:0.08,decay:0.2,sustain:0.88,release:0.5,
+    filterCutoff:0.82,filterResonance:0.12,
+    eqLow:0.5,eqMid:0.52,eqHigh:0.5,
+    chorus:0.3,chorusRate:0.5,chorusDepth:0.25,
+    delayMix:0.2,delayTime:0.4,delayFeedback:0.4,
+    reverbMix:0.2,reverbType:"plate",reverbDecay:0.5,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("DIRTY LEAD",{
+    osc1Wave:"Square",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.8,osc2Detune:0.06,
+    osc3Wave:"Square",osc3Mix:0.4,osc3Detune:0.12,subMix:0.0,
+    attack:0.005,decay:0.1,sustain:0.88,release:0.2,
+    filterCutoff:0.80,filterResonance:0.22,
+    eqLow:0.52,eqMid:0.62,eqHigh:0.55,
+    chorus:0.1,delayMix:0.1,delayTime:0.3,delayFeedback:0.3,
+    reverbMix:0.08,reverbType:"plate",reverbDecay:0.35,
+    distortionMix:0.4,distortionDrive:0.72,leslieMode:0,volume:0.80,
+  }),
+
+  P("AIRY LEAD",{
+    osc1Wave:"Triangle",osc1Mix:0.8,osc1Detune:0,
+    osc2Wave:"Sine",osc2Mix:0.5,osc2Detune:0.04,
+    osc3Wave:"Sine",osc3Mix:0.2,osc3Detune:0,subMix:0.0,
+    attack:0.05,decay:0.25,sustain:0.75,release:0.6,
+    filterCutoff:0.9,filterResonance:0.05,
+    eqLow:0.42,eqMid:0.5,eqHigh:0.62,
+    chorus:0.4,chorusRate:0.6,chorusDepth:0.3,
+    delayMix:0.25,delayTime:0.375,delayFeedback:0.4,
+    reverbMix:0.35,reverbType:"plate",reverbDecay:0.6,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("OBX LEAD",{
+    osc1Wave:"Saw",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.85,osc2Detune:0.07,
+    osc3Wave:"Square",osc3Mix:0.35,osc3Detune:0,subMix:0.0,
+    attack:0.02,decay:0.18,sustain:0.85,release:0.4,
+    filterCutoff:0.82,filterResonance:0.18,
+    eqLow:0.5,eqMid:0.58,eqHigh:0.52,
+    chorus:0.35,chorusRate:0.55,chorusDepth:0.3,
+    delayMix:0.15,delayTime:0.333,delayFeedback:0.38,
+    reverbMix:0.15,reverbType:"plate",reverbDecay:0.5,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("TECHNO LEAD",{
+    osc1Wave:"Square",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.7,osc2Detune:0.04,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.0,
+    attack:0.005,decay:0.12,sustain:0.9,release:0.15,
+    filterCutoff:0.78,filterResonance:0.38,
+    eqLow:0.5,eqMid:0.55,eqHigh:0.5,
+    chorus:0.1,delayMix:0.12,delayTime:0.25,delayFeedback:0.35,
+    reverbMix:0.06,reverbType:"plate",reverbDecay:0.3,
+    distortionMix:0.12,leslieMode:0,volume:0.85,
+  }),
+
+  P("TRANCE LEAD",{
+    osc1Wave:"Saw",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.9,osc2Detune:0.09,
+    osc3Wave:"Square",osc3Mix:0.4,osc3Detune:0,subMix:0.0,
+    attack:0.01,decay:0.1,sustain:0.95,release:0.35,
+    filterCutoff:0.88,filterResonance:0.15,
+    eqLow:0.48,eqMid:0.5,eqHigh:0.62,
+    chorus:0.45,chorusRate:0.9,chorusDepth:0.4,
+    delayMix:0.25,delayTime:0.25,delayFeedback:0.45,
+    reverbMix:0.18,reverbType:"plate",reverbDecay:0.5,
+    distortionMix:0.0,leslieMode:0,volume:0.82,
+  }),
+
+  P("UNISON LEAD",{
+    osc1Wave:"Saw",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.95,osc2Detune:0.12,
+    osc3Wave:"Saw",osc3Mix:0.9,osc3Detune:0.08,subMix:0.0,
+    attack:0.01,decay:0.12,sustain:0.92,release:0.4,
+    filterCutoff:0.86,filterResonance:0.12,
+    eqLow:0.5,eqMid:0.5,eqHigh:0.58,
+    chorus:0.6,chorusRate:1.0,chorusDepth:0.5,
+    delayMix:0.2,delayTime:0.333,delayFeedback:0.4,
+    reverbMix:0.2,reverbType:"plate",reverbDecay:0.5,
+    distortionMix:0.0,leslieMode:0,volume:0.80,
+  }),
+
+  // ════════════════════════════════════════════════════════
+  //  PADS  (20)
+  // ════════════════════════════════════════════════════════
+
+  P("JUNO PAD",{
+    osc1Wave:"Saw",osc1Mix:0.9,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.6,osc2Detune:0.05,
+    osc3Wave:"Square",osc3Mix:0.2,osc3Detune:0,subMix:0.15,
+    attack:0.28,decay:0.2,sustain:0.82,release:0.75,
+    filterCutoff:0.82,filterResonance:0.0,
+    eqLow:0.55,eqMid:0.5,eqHigh:0.45,
+    chorus:0.7,chorusRate:0.4,chorusDepth:0.35,
+    delayMix:0.1,delayTime:0.4,delayFeedback:0.35,
+    reverbMix:0.3,reverbType:"plate",reverbDecay:0.7,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("JUPITER PAD",{
+    osc1Wave:"Saw",osc1Mix:0.85,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.75,osc2Detune:0.07,
+    osc3Wave:"Triangle",osc3Mix:0.3,osc3Detune:0,subMix:0.1,
+    attack:0.4,decay:0.3,sustain:0.88,release:1.0,
+    filterCutoff:0.78,filterResonance:0.05,
+    eqLow:0.5,eqMid:0.5,eqHigh:0.48,
+    chorus:0.55,chorusRate:0.5,chorusDepth:0.3,
+    delayMix:0.12,delayTime:0.45,delayFeedback:0.38,
+    reverbMix:0.35,reverbType:"bigplate",reverbDecay:0.75,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("CS80 PAD",{
+    osc1Wave:"Saw",osc1Mix:0.9,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.8,osc2Detune:0.06,
+    osc3Wave:"Square",osc3Mix:0.25,osc3Detune:0,subMix:0.1,
+    attack:0.5,decay:0.4,sustain:0.9,release:1.2,
+    filterCutoff:0.75,filterResonance:0.08,
+    eqLow:0.52,eqMid:0.52,eqHigh:0.48,
+    chorus:0.5,chorusRate:0.45,chorusDepth:0.3,
+    delayMix:0.1,delayTime:0.5,delayFeedback:0.38,
+    reverbMix:0.4,reverbType:"bigplate",reverbDecay:0.8,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("WARM PAD",{
+    osc1Wave:"Triangle",osc1Mix:0.9,osc1Detune:0,
+    osc2Wave:"Sine",osc2Mix:0.7,osc2Detune:0.04,
+    osc3Wave:"Triangle",osc3Mix:0.3,osc3Detune:0,subMix:0.2,
+    attack:0.35,decay:0.3,sustain:0.85,release:0.9,
+    filterCutoff:0.70,filterResonance:0.0,
+    eqLow:0.58,eqMid:0.5,eqHigh:0.42,
+    chorus:0.45,chorusRate:0.4,chorusDepth:0.3,
+    delayMix:0.08,delayTime:0.5,delayFeedback:0.3,
+    reverbMix:0.4,reverbType:"bigplate",reverbDecay:0.8,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("SPACE PAD",{
+    osc1Wave:"Saw",osc1Mix:0.7,osc1Detune:0,
+    osc2Wave:"Triangle",osc2Mix:0.6,osc2Detune:0.08,
+    osc3Wave:"Sine",osc3Mix:0.4,osc3Detune:0.05,subMix:0.0,
+    attack:0.8,decay:0.5,sustain:0.82,release:1.5,
+    filterCutoff:0.68,filterResonance:0.12,
+    eqLow:0.45,eqMid:0.5,eqHigh:0.58,
+    chorus:0.6,chorusRate:0.3,chorusDepth:0.4,
+    delayMix:0.3,delayTime:0.6,delayFeedback:0.5,
+    reverbMix:0.55,reverbType:"bigplate",reverbDecay:0.9,
+    distortionMix:0.0,leslieMode:0,volume:0.82,
+  }),
+
+  P("CHOIR PAD",{
+    osc1Wave:"Saw",osc1Mix:0.8,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.7,osc2Detune:0.09,
+    osc3Wave:"Triangle",osc3Mix:0.5,osc3Detune:0.05,subMix:0.0,
+    attack:0.6,decay:0.4,sustain:0.88,release:1.2,
+    filterCutoff:0.72,filterResonance:0.05,
+    eqLow:0.48,eqMid:0.55,eqHigh:0.52,
+    chorus:0.65,chorusRate:0.5,chorusDepth:0.4,
+    delayMix:0.15,delayTime:0.5,delayFeedback:0.4,
+    reverbMix:0.5,reverbType:"bigplate",reverbDecay:0.85,
+    distortionMix:0.0,leslieMode:0,volume:0.82,
+  }),
+
+  P("DARK PAD",{
+    osc1Wave:"Square",osc1Mix:0.8,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.6,osc2Detune:0.07,
+    osc3Wave:"Triangle",osc3Mix:0.3,osc3Detune:0,subMix:0.3,
+    attack:0.5,decay:0.5,sustain:0.85,release:1.4,
+    filterCutoff:0.45,filterResonance:0.1,
+    eqLow:0.62,eqMid:0.48,eqHigh:0.38,
+    chorus:0.4,chorusRate:0.3,chorusDepth:0.3,
+    delayMix:0.2,delayTime:0.6,delayFeedback:0.45,
+    reverbMix:0.5,reverbType:"bigplate",reverbDecay:0.9,
+    distortionMix:0.05,leslieMode:0,volume:0.82,
+  }),
+
+  P("CINEMATIC PAD",{
+    osc1Wave:"Saw",osc1Mix:0.85,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.75,osc2Detune:0.06,
+    osc3Wave:"Sine",osc3Mix:0.35,osc3Detune:0,subMix:0.2,
+    attack:1.0,decay:0.6,sustain:0.9,release:2.0,
+    filterCutoff:0.72,filterResonance:0.05,
+    eqLow:0.52,eqMid:0.5,eqHigh:0.5,
+    chorus:0.5,chorusRate:0.4,chorusDepth:0.35,
+    delayMix:0.2,delayTime:0.5,delayFeedback:0.45,
+    reverbMix:0.6,reverbType:"bigplate",reverbDecay:0.92,
+    distortionMix:0.0,leslieMode:0,volume:0.82,
+  }),
+
+  P("CRYSTAL PAD",{
+    osc1Wave:"Triangle",osc1Mix:0.7,osc1Detune:0,
+    osc2Wave:"Triangle",osc2Mix:0.6,osc2Detune:0.05,
+    osc3Wave:"Sine",osc3Mix:0.4,osc3Detune:0.08,subMix:0.0,
+    attack:0.3,decay:0.4,sustain:0.75,release:1.0,
+    filterCutoff:0.88,filterResonance:0.08,
+    eqLow:0.4,eqMid:0.5,eqHigh:0.68,
+    chorus:0.5,chorusRate:0.7,chorusDepth:0.35,
+    delayMix:0.25,delayTime:0.375,delayFeedback:0.4,
+    reverbMix:0.45,reverbType:"plate",reverbDecay:0.7,
+    distortionMix:0.0,leslieMode:0,volume:0.82,
+  }),
+
+  P("SHIMMER PAD",{
+    osc1Wave:"Triangle",osc1Mix:0.8,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.5,osc2Detune:0.06,
+    osc3Wave:"Sine",osc3Mix:0.3,osc3Detune:0,subMix:0.0,
+    attack:0.6,decay:0.5,sustain:0.82,release:1.5,
+    filterCutoff:0.85,filterResonance:0.06,
+    eqLow:0.42,eqMid:0.5,eqHigh:0.65,
+    chorus:0.6,chorusRate:0.8,chorusDepth:0.45,
+    delayMix:0.3,delayTime:0.4,delayFeedback:0.45,
+    reverbMix:0.55,reverbType:"bigplate",reverbDecay:0.88,
+    distortionMix:0.0,leslieMode:0,volume:0.80,
+  }),
+
+  P("EVOLVING PAD",{
+    osc1Wave:"Saw",osc1Mix:0.75,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.6,osc2Detune:0.08,
+    osc3Wave:"Triangle",osc3Mix:0.4,osc3Detune:0.04,subMix:0.1,
+    attack:1.5,decay:0.8,sustain:0.85,release:2.0,
+    filterCutoff:0.65,filterResonance:0.15,
+    lfoTarget:"Filter",lfoRate:0.2,lfoDepth:0.35,
+    eqLow:0.5,eqMid:0.5,eqHigh:0.5,
+    chorus:0.55,chorusRate:0.35,chorusDepth:0.4,
+    delayMix:0.25,delayTime:0.6,delayFeedback:0.5,
+    reverbMix:0.55,reverbType:"bigplate",reverbDecay:0.9,
+    distortionMix:0.0,leslieMode:0,volume:0.80,
+  }),
+
+  P("VELVET PAD",{
+    osc1Wave:"Triangle",osc1Mix:0.85,osc1Detune:0,
+    osc2Wave:"Triangle",osc2Mix:0.7,osc2Detune:0.05,
+    osc3Wave:"Sine",osc3Mix:0.3,osc3Detune:0,subMix:0.15,
+    attack:0.45,decay:0.35,sustain:0.88,release:1.1,
+    filterCutoff:0.72,filterResonance:0.0,
+    eqLow:0.55,eqMid:0.5,eqHigh:0.45,
+    chorus:0.5,chorusRate:0.45,chorusDepth:0.3,
+    delayMix:0.1,delayTime:0.45,delayFeedback:0.35,
+    reverbMix:0.45,reverbType:"bigplate",reverbDecay:0.82,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("GHOST PAD",{
+    osc1Wave:"Square",osc1Mix:0.6,osc1Detune:0,
+    osc2Wave:"Triangle",osc2Mix:0.5,osc2Detune:0.09,
+    osc3Wave:"Sine",osc3Mix:0.35,osc3Detune:0,subMix:0.0,
+    attack:0.7,decay:0.6,sustain:0.8,release:1.8,
+    filterCutoff:0.55,filterResonance:0.08,
+    eqLow:0.45,eqMid:0.48,eqHigh:0.55,
+    chorus:0.6,chorusRate:0.3,chorusDepth:0.4,
+    delayMix:0.35,delayTime:0.5,delayFeedback:0.55,
+    reverbMix:0.6,reverbType:"bigplate",reverbDecay:0.92,
+    distortionMix:0.0,leslieMode:0,volume:0.78,
+  }),
+
+  P("SOFT PAD",{
+    osc1Wave:"Sine",osc1Mix:0.9,osc1Detune:0,
+    osc2Wave:"Triangle",osc2Mix:0.6,osc2Detune:0.04,
+    osc3Wave:"Sine",osc3Mix:0.3,osc3Detune:0,subMix:0.1,
+    attack:0.4,decay:0.3,sustain:0.88,release:0.9,
+    filterCutoff:0.75,filterResonance:0.0,
+    eqLow:0.5,eqMid:0.5,eqHigh:0.48,
+    chorus:0.4,chorusRate:0.4,chorusDepth:0.25,
+    delayMix:0.08,delayTime:0.4,delayFeedback:0.3,
+    reverbMix:0.4,reverbType:"bigplate",reverbDecay:0.78,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("NEBULA PAD",{
+    osc1Wave:"Saw",osc1Mix:0.7,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.65,osc2Detune:0.1,
+    osc3Wave:"Square",osc3Mix:0.35,osc3Detune:0.06,subMix:0.0,
+    attack:1.2,decay:0.8,sustain:0.85,release:2.5,
+    filterCutoff:0.60,filterResonance:0.18,
+    lfoTarget:"Filter",lfoRate:0.15,lfoDepth:0.28,
+    eqLow:0.48,eqMid:0.5,eqHigh:0.55,
+    chorus:0.65,chorusRate:0.25,chorusDepth:0.45,
+    delayMix:0.35,delayTime:0.7,delayFeedback:0.55,
+    reverbMix:0.65,reverbType:"bigplate",reverbDecay:0.95,
+    distortionMix:0.0,leslieMode:0,volume:0.78,
+  }),
+
+  P("DIGITAL PAD",{
+    osc1Wave:"Square",osc1Mix:0.85,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.65,osc2Detune:0.06,
+    osc3Wave:"Triangle",osc3Mix:0.3,osc3Detune:0,subMix:0.0,
+    attack:0.2,decay:0.25,sustain:0.85,release:0.7,
+    filterCutoff:0.80,filterResonance:0.1,
+    eqLow:0.45,eqMid:0.52,eqHigh:0.58,
+    chorus:0.35,chorusRate:0.6,chorusDepth:0.25,
+    delayMix:0.2,delayTime:0.333,delayFeedback:0.4,
+    reverbMix:0.3,reverbType:"plate",reverbDecay:0.65,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("ANALOG PAD",{
+    osc1Wave:"Saw",osc1Mix:0.88,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.72,osc2Detune:0.07,
+    osc3Wave:"Sine",osc3Mix:0.2,osc3Detune:0,subMix:0.2,
+    attack:0.35,decay:0.25,sustain:0.85,release:0.85,
+    filterCutoff:0.76,filterResonance:0.08,
+    eqLow:0.55,eqMid:0.5,eqHigh:0.45,
+    chorus:0.5,chorusRate:0.45,chorusDepth:0.3,
+    delayMix:0.1,delayTime:0.4,delayFeedback:0.35,
+    reverbMix:0.35,reverbType:"bigplate",reverbDecay:0.75,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("AMBIENT PAD",{
+    osc1Wave:"Triangle",osc1Mix:0.75,osc1Detune:0,
+    osc2Wave:"Sine",osc2Mix:0.6,osc2Detune:0.06,
+    osc3Wave:"Sine",osc3Mix:0.4,osc3Detune:0.03,subMix:0.0,
+    attack:1.0,decay:0.7,sustain:0.88,release:2.0,
+    filterCutoff:0.68,filterResonance:0.06,
+    eqLow:0.48,eqMid:0.5,eqHigh:0.55,
+    chorus:0.6,chorusRate:0.3,chorusDepth:0.4,
+    delayMix:0.4,delayTime:0.65,delayFeedback:0.55,
+    reverbMix:0.65,reverbType:"bigplate",reverbDecay:0.95,
+    distortionMix:0.0,leslieMode:0,volume:0.78,
+  }),
+
+  P("LUSH PAD",{
+    osc1Wave:"Saw",osc1Mix:0.9,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.8,osc2Detune:0.08,
+    osc3Wave:"Triangle",osc3Mix:0.4,osc3Detune:0.04,subMix:0.1,
+    attack:0.5,decay:0.35,sustain:0.9,release:1.2,
+    filterCutoff:0.75,filterResonance:0.06,
+    eqLow:0.52,eqMid:0.5,eqHigh:0.5,
+    chorus:0.65,chorusRate:0.55,chorusDepth:0.4,
+    delayMix:0.2,delayTime:0.4,delayFeedback:0.42,
+    reverbMix:0.45,reverbType:"bigplate",reverbDecay:0.82,
+    distortionMix:0.0,leslieMode:0,volume:0.83,
+  }),
+
+  P("DREAM PAD",{
+    osc1Wave:"Triangle",osc1Mix:0.8,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.6,osc2Detune:0.07,
+    osc3Wave:"Triangle",osc3Mix:0.4,osc3Detune:0.05,subMix:0.0,
+    attack:0.7,decay:0.5,sustain:0.85,release:1.6,
+    filterCutoff:0.72,filterResonance:0.0,
+    lfoTarget:"Pitch",lfoRate:0.3,lfoDepth:0.08,
+    eqLow:0.48,eqMid:0.5,eqHigh:0.55,
+    chorus:0.6,chorusRate:0.5,chorusDepth:0.38,
+    delayMix:0.3,delayTime:0.5,delayFeedback:0.48,
+    reverbMix:0.55,reverbType:"bigplate",reverbDecay:0.88,
+    distortionMix:0.0,leslieMode:0,volume:0.80,
+  }),
+
+  // ════════════════════════════════════════════════════════
+  //  BASS  (15)
+  // ════════════════════════════════════════════════════════
+
+  P("808 BASS",{
+    osc1Wave:"Sine",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Sine",osc2Mix:0.4,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.9,
+    attack:0.005,decay:0.5,sustain:0.0,release:0.4,
+    filterCutoff:0.42,filterResonance:0.1,
+    eqLow:0.72,eqMid:0.45,eqHigh:0.35,
+    chorus:0.0,delayMix:0.0,reverbMix:0.0,
+    distortionMix:0.08,distortionDrive:0.4,leslieMode:0,volume:0.9,
+  }),
+
+  P("MINIMOOG BASS",{
+    osc1Wave:"Saw",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.7,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.3,osc3Detune:0,subMix:0.6,
+    attack:0.005,decay:0.2,sustain:0.65,release:0.15,
+    filterCutoff:0.48,filterResonance:0.22,
+    eqLow:0.68,eqMid:0.5,eqHigh:0.38,
+    chorus:0.0,delayMix:0.0,reverbMix:0.05,
+    distortionMix:0.1,distortionDrive:0.5,leslieMode:0,volume:0.88,
+  }),
+
+  P("TB303 BASS",{
+    osc1Wave:"Saw",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.0,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.3,
+    attack:0.005,decay:0.3,sustain:0.2,release:0.15,
+    filterCutoff:0.5,filterResonance:0.65,
+    eqLow:0.6,eqMid:0.5,eqHigh:0.4,
+    chorus:0.0,delayMix:0.08,delayTime:0.25,delayFeedback:0.3,
+    reverbMix:0.04,distortionMix:0.2,distortionDrive:0.6,
+    leslieMode:0,volume:0.85,
+  }),
+
+  P("DEEP BASS",{
+    osc1Wave:"Sine",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Sine",osc2Mix:0.6,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:1.0,
+    attack:0.01,decay:0.4,sustain:0.5,release:0.3,
+    filterCutoff:0.35,filterResonance:0.05,
+    eqLow:0.78,eqMid:0.42,eqHigh:0.3,
+    chorus:0.0,delayMix:0.0,reverbMix:0.0,
+    distortionMix:0.0,leslieMode:0,volume:0.9,
+  }),
+
+  P("PUNCHY BASS",{
+    osc1Wave:"Square",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.6,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.2,osc3Detune:0,subMix:0.5,
+    attack:0.005,decay:0.15,sustain:0.7,release:0.12,
+    filterCutoff:0.55,filterResonance:0.18,
+    eqLow:0.65,eqMid:0.55,eqHigh:0.4,
+    chorus:0.0,delayMix:0.0,reverbMix:0.04,
+    distortionMix:0.12,leslieMode:0,volume:0.88,
+  }),
+
+  P("GROWL BASS",{
+    osc1Wave:"Saw",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.8,osc2Detune:0.03,
+    osc3Wave:"Saw",osc3Mix:0.4,osc3Detune:0.06,subMix:0.4,
+    attack:0.008,decay:0.25,sustain:0.7,release:0.2,
+    filterCutoff:0.58,filterResonance:0.35,
+    eqLow:0.62,eqMid:0.58,eqHigh:0.42,
+    chorus:0.0,delayMix:0.06,delayTime:0.25,delayFeedback:0.25,
+    reverbMix:0.05,distortionMix:0.25,distortionDrive:0.65,
+    leslieMode:0,volume:0.85,
+  }),
+
+  P("WOBBLE BASS",{
+    osc1Wave:"Saw",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.6,osc2Detune:0.02,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.5,
+    attack:0.005,decay:0.2,sustain:0.8,release:0.2,
+    filterCutoff:0.55,filterResonance:0.45,
+    lfoTarget:"Filter",lfoRate:2.0,lfoDepth:0.5,
+    eqLow:0.62,eqMid:0.5,eqHigh:0.4,
+    chorus:0.0,delayMix:0.0,reverbMix:0.0,
+    distortionMix:0.15,distortionDrive:0.55,leslieMode:0,volume:0.85,
+  }),
+
+  P("HOUSE BASS",{
+    osc1Wave:"Saw",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.5,osc2Detune:0.05,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.4,
+    attack:0.005,decay:0.22,sustain:0.55,release:0.18,
+    filterCutoff:0.52,filterResonance:0.28,
+    eqLow:0.65,eqMid:0.52,eqHigh:0.38,
+    chorus:0.0,delayMix:0.06,delayTime:0.25,delayFeedback:0.25,
+    reverbMix:0.04,distortionMix:0.08,leslieMode:0,volume:0.88,
+  }),
+
+  P("TECHNO BASS",{
+    osc1Wave:"Square",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.7,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.6,
+    attack:0.002,decay:0.18,sustain:0.6,release:0.1,
+    filterCutoff:0.50,filterResonance:0.32,
+    eqLow:0.68,eqMid:0.5,eqHigh:0.35,
+    chorus:0.0,delayMix:0.0,reverbMix:0.0,
+    distortionMix:0.18,distortionDrive:0.58,leslieMode:0,volume:0.88,
+  }),
+
+  P("RUBBER BASS",{
+    osc1Wave:"Triangle",osc1Mix:0.9,osc1Detune:0,
+    osc2Wave:"Sine",osc2Mix:0.6,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.7,
+    attack:0.01,decay:0.35,sustain:0.4,release:0.25,
+    filterCutoff:0.45,filterResonance:0.15,
+    eqLow:0.7,eqMid:0.48,eqHigh:0.35,
+    chorus:0.0,delayMix:0.0,reverbMix:0.02,
+    distortionMix:0.0,leslieMode:0,volume:0.88,
+  }),
+
+  P("SLAP BASS",{
+    osc1Wave:"Square",osc1Mix:0.9,osc1Detune:0,
+    osc2Wave:"Sine",osc2Mix:0.5,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.4,
+    attack:0.002,decay:0.12,sustain:0.3,release:0.15,
+    filterCutoff:0.62,filterResonance:0.22,
+    eqLow:0.62,eqMid:0.6,eqHigh:0.48,
+    chorus:0.0,delayMix:0.08,delayTime:0.2,delayFeedback:0.2,
+    reverbMix:0.06,distortionMix:0.06,leslieMode:0,volume:0.88,
+  }),
+
+  P("ANALOG BASS",{
+    osc1Wave:"Saw",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.5,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.5,
+    attack:0.005,decay:0.2,sustain:0.7,release:0.2,
+    filterCutoff:0.52,filterResonance:0.2,
+    eqLow:0.65,eqMid:0.5,eqHigh:0.38,
+    chorus:0.0,delayMix:0.0,reverbMix:0.04,
+    distortionMix:0.06,leslieMode:0,volume:0.88,
+  }),
+
+  P("SUB BASS",{
+    osc1Wave:"Sine",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Sine",osc2Mix:0.0,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:1.0,
+    attack:0.02,decay:0.3,sustain:0.8,release:0.4,
+    filterCutoff:0.30,filterResonance:0.0,
+    eqLow:0.82,eqMid:0.4,eqHigh:0.28,
+    chorus:0.0,delayMix:0.0,reverbMix:0.0,
+    distortionMix:0.0,leslieMode:0,volume:0.92,
+  }),
+
+  P("PLUCK BASS",{
+    osc1Wave:"Saw",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.4,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.35,
+    attack:0.002,decay:0.28,sustain:0.1,release:0.2,
+    filterCutoff:0.60,filterResonance:0.25,
+    eqLow:0.62,eqMid:0.55,eqHigh:0.42,
+    chorus:0.0,delayMix:0.1,delayTime:0.2,delayFeedback:0.25,
+    reverbMix:0.06,distortionMix:0.0,leslieMode:0,volume:0.88,
+  }),
+
+  P("REESE BASS",{
+    osc1Wave:"Saw",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.9,osc2Detune:0.08,
+    osc3Wave:"Square",osc3Mix:0.3,osc3Detune:0,subMix:0.5,
+    attack:0.008,decay:0.3,sustain:0.75,release:0.25,
+    filterCutoff:0.48,filterResonance:0.15,
+    eqLow:0.65,eqMid:0.5,eqHigh:0.38,
+    chorus:0.15,chorusRate:0.3,chorusDepth:0.2,
+    delayMix:0.0,reverbMix:0.0,
+    distortionMix:0.1,leslieMode:0,volume:0.85,
+  }),
+
+  // ════════════════════════════════════════════════════════
+  //  ORGANS  (10)
+  // ════════════════════════════════════════════════════════
+
+  P("HAMMOND B3",{
+    osc1Wave:"Sine",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Sine",osc2Mix:0.7,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.4,osc3Detune:0,subMix:0.3,
+    attack:0.005,decay:0.01,sustain:1.0,release:0.05,
+    filterCutoff:1.0,filterResonance:0.0,
+    eqLow:0.55,eqMid:0.6,eqHigh:0.5,
+    chorus:0.0,delayMix:0.0,reverbMix:0.12,reverbType:"plate",reverbDecay:0.4,
+    distortionMix:0.08,leslieMode:1,volume:0.85,
+  }),
+
+  P("HAMMOND ROCK",{
+    osc1Wave:"Sine",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Sine",osc2Mix:0.8,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.5,osc3Detune:0,subMix:0.4,
+    attack:0.005,decay:0.01,sustain:1.0,release:0.05,
+    filterCutoff:1.0,filterResonance:0.0,
+    eqLow:0.58,eqMid:0.65,eqHigh:0.52,
+    chorus:0.0,delayMix:0.0,reverbMix:0.1,
+    distortionMix:0.3,distortionDrive:0.65,leslieMode:2,volume:0.85,
+  }),
+
+  P("FARFISA",{
+    osc1Wave:"Square",osc1Mix:0.9,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.5,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.3,osc3Detune:0,subMix:0.1,
+    attack:0.005,decay:0.01,sustain:1.0,release:0.04,
+    filterCutoff:0.85,filterResonance:0.1,
+    eqLow:0.5,eqMid:0.62,eqHigh:0.55,
+    chorus:0.3,chorusRate:0.5,chorusDepth:0.25,
+    delayMix:0.0,reverbMix:0.1,
+    distortionMix:0.05,leslieMode:1,volume:0.85,
+  }),
+
+  P("VOX ORGAN",{
+    osc1Wave:"Square",osc1Mix:0.85,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.6,osc2Detune:0,
+    osc3Wave:"Square",osc3Mix:0.3,osc3Detune:0,subMix:0.15,
+    attack:0.005,decay:0.01,sustain:1.0,release:0.04,
+    filterCutoff:0.9,filterResonance:0.08,
+    eqLow:0.5,eqMid:0.58,eqHigh:0.52,
+    chorus:0.4,chorusRate:0.6,chorusDepth:0.3,
+    delayMix:0.08,reverbMix:0.12,
+    distortionMix:0.08,leslieMode:1,volume:0.85,
+  }),
+
+  P("JAZZ ORGAN",{
+    osc1Wave:"Sine",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Sine",osc2Mix:0.6,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.25,osc3Detune:0,subMix:0.2,
+    attack:0.005,decay:0.01,sustain:1.0,release:0.05,
+    filterCutoff:0.95,filterResonance:0.0,
+    eqLow:0.52,eqMid:0.58,eqHigh:0.48,
+    chorus:0.0,delayMix:0.0,reverbMix:0.2,reverbType:"plate",reverbDecay:0.5,
+    distortionMix:0.05,leslieMode:1,volume:0.85,
+  }),
+
+  P("GOSPEL ORGAN",{
+    osc1Wave:"Sine",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Sine",osc2Mix:0.9,osc2Detune:0,
+    osc3Wave:"Square",osc3Mix:0.4,osc3Detune:0,subMix:0.35,
+    attack:0.005,decay:0.01,sustain:1.0,release:0.06,
+    filterCutoff:1.0,filterResonance:0.0,
+    eqLow:0.6,eqMid:0.62,eqHigh:0.5,
+    chorus:0.0,delayMix:0.0,reverbMix:0.25,reverbType:"bigplate",reverbDecay:0.65,
+    distortionMix:0.15,distortionDrive:0.55,leslieMode:2,volume:0.85,
+  }),
+
+  P("PERC ORGAN",{
+    osc1Wave:"Sine",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Sine",osc2Mix:0.5,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.1,
+    attack:0.002,decay:0.35,sustain:0.0,release:0.1,
+    filterCutoff:1.0,filterResonance:0.0,
+    eqLow:0.5,eqMid:0.58,eqHigh:0.52,
+    chorus:0.0,delayMix:0.0,reverbMix:0.15,reverbType:"plate",reverbDecay:0.4,
+    distortionMix:0.06,leslieMode:0,volume:0.88,
+  }),
+
+  P("PIPE ORGAN",{
+    osc1Wave:"Sine",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.4,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.6,osc3Detune:0,subMix:0.5,
+    attack:0.04,decay:0.01,sustain:1.0,release:0.15,
+    filterCutoff:0.88,filterResonance:0.0,
+    eqLow:0.55,eqMid:0.5,eqHigh:0.48,
+    chorus:0.0,delayMix:0.0,reverbMix:0.55,reverbType:"bigplate",reverbDecay:0.92,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("DRAWBAR FULL",{
+    osc1Wave:"Sine",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Sine",osc2Mix:1.0,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.8,osc3Detune:0,subMix:0.5,
+    attack:0.005,decay:0.01,sustain:1.0,release:0.05,
+    filterCutoff:1.0,filterResonance:0.0,
+    eqLow:0.58,eqMid:0.62,eqHigh:0.52,
+    chorus:0.0,delayMix:0.0,reverbMix:0.15,
+    distortionMix:0.2,distortionDrive:0.6,leslieMode:2,volume:0.82,
+  }),
+
+  P("COMBO ORGAN",{
+    osc1Wave:"Square",osc1Mix:0.8,osc1Detune:0,
+    osc2Wave:"Triangle",osc2Mix:0.5,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.3,osc3Detune:0,subMix:0.1,
+    attack:0.005,decay:0.01,sustain:1.0,release:0.04,
+    filterCutoff:0.92,filterResonance:0.08,
+    eqLow:0.5,eqMid:0.6,eqHigh:0.52,
+    chorus:0.35,chorusRate:0.55,chorusDepth:0.28,
+    delayMix:0.0,reverbMix:0.12,
+    distortionMix:0.1,leslieMode:1,volume:0.85,
+  }),
+
+  // ════════════════════════════════════════════════════════
+  //  KEYS & PIANO  (10)
+  // ════════════════════════════════════════════════════════
+
+  P("RHODES EP",{
+    osc1Wave:"Sine",osc1Mix:0.9,osc1Detune:0,
+    osc2Wave:"Triangle",osc2Mix:0.5,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.1,
+    attack:0.005,decay:0.5,sustain:0.25,release:0.6,
+    filterCutoff:0.88,filterResonance:0.0,
+    eqLow:0.48,eqMid:0.58,eqHigh:0.52,
+    chorus:0.35,chorusRate:0.5,chorusDepth:0.25,
+    delayMix:0.1,delayTime:0.3,delayFeedback:0.2,
+    reverbMix:0.15,reverbType:"plate",reverbDecay:0.45,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("WURLITZER",{
+    osc1Wave:"Triangle",osc1Mix:0.9,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.4,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.05,
+    attack:0.003,decay:0.45,sustain:0.15,release:0.5,
+    filterCutoff:0.85,filterResonance:0.05,
+    eqLow:0.45,eqMid:0.60,eqHigh:0.55,
+    chorus:0.2,chorusRate:0.4,chorusDepth:0.18,
+    delayMix:0.08,delayTime:0.25,delayFeedback:0.18,
+    reverbMix:0.12,reverbType:"plate",reverbDecay:0.4,
+    distortionMix:0.06,leslieMode:0,volume:0.85,
+  }),
+
+  P("CLAVINET",{
+    osc1Wave:"Square",osc1Mix:0.9,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.35,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.0,
+    attack:0.002,decay:0.22,sustain:0.05,release:0.15,
+    filterCutoff:0.75,filterResonance:0.15,
+    eqLow:0.48,eqMid:0.62,eqHigh:0.58,
+    chorus:0.0,delayMix:0.06,delayTime:0.2,delayFeedback:0.15,
+    reverbMix:0.06,distortionMix:0.1,leslieMode:0,volume:0.88,
+  }),
+
+  P("GRAND PIANO",{
+    osc1Wave:"Triangle",osc1Mix:0.85,osc1Detune:0,
+    osc2Wave:"Sine",osc2Mix:0.6,osc2Detune:0.02,
+    osc3Wave:"Sine",osc3Mix:0.3,osc3Detune:0,subMix:0.08,
+    attack:0.003,decay:0.6,sustain:0.15,release:0.8,
+    filterCutoff:0.92,filterResonance:0.0,
+    eqLow:0.5,eqMid:0.52,eqHigh:0.55,
+    chorus:0.0,delayMix:0.0,reverbMix:0.2,reverbType:"plate",reverbDecay:0.55,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("HARPSICHORD",{
+    osc1Wave:"Square",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.5,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.0,
+    attack:0.001,decay:0.18,sustain:0.0,release:0.1,
+    filterCutoff:0.90,filterResonance:0.08,
+    eqLow:0.42,eqMid:0.55,eqHigh:0.62,
+    chorus:0.0,delayMix:0.0,reverbMix:0.12,reverbType:"plate",reverbDecay:0.35,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("VIBRAPHONE",{
+    osc1Wave:"Sine",osc1Mix:0.9,osc1Detune:0,
+    osc2Wave:"Triangle",osc2Mix:0.4,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.0,
+    attack:0.003,decay:0.7,sustain:0.1,release:0.9,
+    filterCutoff:0.95,filterResonance:0.0,
+    eqLow:0.42,eqMid:0.52,eqHigh:0.62,
+    lfoTarget:"Pitch",lfoRate:5.0,lfoDepth:0.06,
+    chorus:0.0,delayMix:0.06,reverbMix:0.25,reverbType:"plate",reverbDecay:0.6,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("MUSIC BOX",{
+    osc1Wave:"Sine",osc1Mix:0.9,osc1Detune:0,
+    osc2Wave:"Triangle",osc2Mix:0.3,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.0,
+    attack:0.001,decay:0.3,sustain:0.0,release:0.3,
+    filterCutoff:0.95,filterResonance:0.0,
+    eqLow:0.38,eqMid:0.5,eqHigh:0.68,
+    chorus:0.0,delayMix:0.1,delayTime:0.25,delayFeedback:0.2,
+    reverbMix:0.3,reverbType:"plate",reverbDecay:0.55,
+    distortionMix:0.0,leslieMode:0,volume:0.82,
+  }),
+
+  P("BELLS",{
+    osc1Wave:"Sine",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Sine",osc2Mix:0.5,osc2Detune:0.08,
+    osc3Wave:"Triangle",osc3Mix:0.3,osc3Detune:0,subMix:0.0,
+    attack:0.002,decay:0.9,sustain:0.05,release:1.2,
+    filterCutoff:0.95,filterResonance:0.0,
+    eqLow:0.38,eqMid:0.5,eqHigh:0.70,
+    chorus:0.0,delayMix:0.15,delayTime:0.3,delayFeedback:0.3,
+    reverbMix:0.35,reverbType:"plate",reverbDecay:0.7,
+    distortionMix:0.0,leslieMode:0,volume:0.82,
+  }),
+
+  P("MARIMBA",{
+    osc1Wave:"Sine",osc1Mix:0.9,osc1Detune:0,
+    osc2Wave:"Triangle",osc2Mix:0.4,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.0,
+    attack:0.001,decay:0.22,sustain:0.0,release:0.2,
+    filterCutoff:0.88,filterResonance:0.0,
+    eqLow:0.45,eqMid:0.55,eqHigh:0.58,
+    chorus:0.0,delayMix:0.08,reverbMix:0.2,reverbType:"plate",reverbDecay:0.4,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("DX7 E.PIANO",{
+    osc1Wave:"Sine",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Sine",osc2Mix:0.55,osc2Detune:0.03,
+    osc3Wave:"Triangle",osc3Mix:0.2,osc3Detune:0,subMix:0.05,
+    attack:0.003,decay:0.55,sustain:0.2,release:0.7,
+    filterCutoff:0.90,filterResonance:0.0,
+    eqLow:0.45,eqMid:0.58,eqHigh:0.55,
+    chorus:0.25,chorusRate:0.4,chorusDepth:0.2,
+    delayMix:0.08,reverbMix:0.18,reverbType:"plate",reverbDecay:0.5,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  // ════════════════════════════════════════════════════════
+  //  STRINGS  (10)
+  // ════════════════════════════════════════════════════════
+
+  P("STRINGS",{
+    osc1Wave:"Saw",osc1Mix:0.82,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.72,osc2Detune:0.06,
+    osc3Wave:"Triangle",osc3Mix:0.38,osc3Detune:0,subMix:0.08,
+    attack:0.42,decay:0.18,sustain:0.9,release:0.95,
+    filterCutoff:0.88,filterResonance:0.0,
+    eqLow:0.5,eqMid:0.5,eqHigh:0.45,
+    chorus:0.55,chorusRate:0.5,chorusDepth:0.3,
+    delayMix:0.0,reverbMix:0.35,reverbType:"bigplate",reverbDecay:0.8,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("CELLO SECTION",{
+    osc1Wave:"Saw",osc1Mix:0.9,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.65,osc2Detune:0.05,
+    osc3Wave:"Triangle",osc3Mix:0.3,osc3Detune:0,subMix:0.2,
+    attack:0.5,decay:0.2,sustain:0.9,release:1.1,
+    filterCutoff:0.78,filterResonance:0.0,
+    eqLow:0.58,eqMid:0.52,eqHigh:0.42,
+    chorus:0.45,chorusRate:0.45,chorusDepth:0.28,
+    delayMix:0.0,reverbMix:0.4,reverbType:"bigplate",reverbDecay:0.82,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("CHAMBER STR",{
+    osc1Wave:"Saw",osc1Mix:0.8,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.65,osc2Detune:0.07,
+    osc3Wave:"Saw",osc3Mix:0.4,osc3Detune:0.04,subMix:0.05,
+    attack:0.35,decay:0.15,sustain:0.88,release:0.8,
+    filterCutoff:0.85,filterResonance:0.0,
+    eqLow:0.48,eqMid:0.52,eqHigh:0.50,
+    chorus:0.5,chorusRate:0.5,chorusDepth:0.32,
+    delayMix:0.0,reverbMix:0.3,reverbType:"bigplate",reverbDecay:0.72,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("PIZZICATO",{
+    osc1Wave:"Triangle",osc1Mix:0.9,osc1Detune:0,
+    osc2Wave:"Sine",osc2Mix:0.4,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.1,
+    attack:0.001,decay:0.25,sustain:0.0,release:0.2,
+    filterCutoff:0.85,filterResonance:0.05,
+    eqLow:0.5,eqMid:0.55,eqHigh:0.52,
+    chorus:0.0,delayMix:0.06,reverbMix:0.2,reverbType:"plate",reverbDecay:0.45,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("STRING MACHINE",{
+    osc1Wave:"Saw",osc1Mix:0.85,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.75,osc2Detune:0.08,
+    osc3Wave:"Square",osc3Mix:0.25,osc3Detune:0,subMix:0.0,
+    attack:0.3,decay:0.2,sustain:0.88,release:0.7,
+    filterCutoff:0.82,filterResonance:0.05,
+    eqLow:0.5,eqMid:0.52,eqHigh:0.48,
+    chorus:0.65,chorusRate:0.55,chorusDepth:0.38,
+    delayMix:0.0,reverbMix:0.3,reverbType:"plate",reverbDecay:0.65,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("SYNTH STRINGS",{
+    osc1Wave:"Saw",osc1Mix:0.9,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.8,osc2Detune:0.07,
+    osc3Wave:"Triangle",osc3Mix:0.35,osc3Detune:0,subMix:0.0,
+    attack:0.4,decay:0.2,sustain:0.9,release:0.9,
+    filterCutoff:0.80,filterResonance:0.06,
+    eqLow:0.48,eqMid:0.5,eqHigh:0.52,
+    chorus:0.6,chorusRate:0.5,chorusDepth:0.35,
+    delayMix:0.0,reverbMix:0.35,reverbType:"bigplate",reverbDecay:0.78,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("DARK STRINGS",{
+    osc1Wave:"Saw",osc1Mix:0.85,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.7,osc2Detune:0.06,
+    osc3Wave:"Square",osc3Mix:0.3,osc3Detune:0,subMix:0.15,
+    attack:0.6,decay:0.3,sustain:0.88,release:1.4,
+    filterCutoff:0.65,filterResonance:0.08,
+    eqLow:0.58,eqMid:0.5,eqHigh:0.42,
+    chorus:0.5,chorusRate:0.4,chorusDepth:0.3,
+    delayMix:0.1,delayTime:0.45,delayFeedback:0.35,
+    reverbMix:0.45,reverbType:"bigplate",reverbDecay:0.85,
+    distortionMix:0.0,leslieMode:0,volume:0.82,
+  }),
+
+  P("VIOLIN SOLO",{
+    osc1Wave:"Saw",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.5,osc2Detune:0.04,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.0,
+    attack:0.15,decay:0.1,sustain:0.9,release:0.5,
+    filterCutoff:0.88,filterResonance:0.08,
+    lfoTarget:"Pitch",lfoRate:5.5,lfoDepth:0.07,
+    eqLow:0.42,eqMid:0.55,eqHigh:0.58,
+    chorus:0.2,chorusRate:0.4,chorusDepth:0.15,
+    delayMix:0.0,reverbMix:0.25,reverbType:"plate",reverbDecay:0.55,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("SWEEP STRINGS",{
+    osc1Wave:"Saw",osc1Mix:0.88,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.75,osc2Detune:0.07,
+    osc3Wave:"Sine",osc3Mix:0.25,osc3Detune:0,subMix:0.1,
+    attack:0.8,decay:0.4,sustain:0.88,release:1.5,
+    filterCutoff:0.70,filterResonance:0.12,
+    lfoTarget:"Filter",lfoRate:0.3,lfoDepth:0.25,
+    eqLow:0.52,eqMid:0.5,eqHigh:0.48,
+    chorus:0.55,chorusRate:0.45,chorusDepth:0.35,
+    delayMix:0.1,delayTime:0.5,delayFeedback:0.4,
+    reverbMix:0.5,reverbType:"bigplate",reverbDecay:0.88,
+    distortionMix:0.0,leslieMode:0,volume:0.82,
+  }),
+
+  P("EPIC STRINGS",{
+    osc1Wave:"Saw",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.9,osc2Detune:0.07,
+    osc3Wave:"Triangle",osc3Mix:0.5,osc3Detune:0.04,subMix:0.2,
+    attack:0.9,decay:0.5,sustain:0.92,release:2.0,
+    filterCutoff:0.78,filterResonance:0.05,
+    eqLow:0.52,eqMid:0.5,eqHigh:0.5,
+    chorus:0.65,chorusRate:0.5,chorusDepth:0.4,
+    delayMix:0.15,delayTime:0.5,delayFeedback:0.4,
+    reverbMix:0.6,reverbType:"bigplate",reverbDecay:0.92,
+    distortionMix:0.0,leslieMode:0,volume:0.82,
+  }),
+
+  // ════════════════════════════════════════════════════════
+  //  BRASS & WINDS  (8)
+  // ════════════════════════════════════════════════════════
+
+  P("SYNTH BRASS",{
+    osc1Wave:"Square",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.6,osc2Detune:0,
+    osc3Wave:"Square",osc3Mix:0.3,osc3Detune:0,subMix:0.2,
+    attack:0.08,decay:0.15,sustain:0.85,release:0.2,
+    filterCutoff:0.75,filterResonance:0.05,
+    eqLow:0.5,eqMid:0.60,eqHigh:0.50,
+    chorus:0.0,delayMix:0.0,reverbMix:0.12,
+    distortionMix:0.08,distortionDrive:0.4,leslieMode:0,volume:0.85,
+  }),
+
+  P("BRASS SECTION",{
+    osc1Wave:"Saw",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.7,osc2Detune:0.05,
+    osc3Wave:"Saw",osc3Mix:0.4,osc3Detune:0,subMix:0.15,
+    attack:0.06,decay:0.12,sustain:0.88,release:0.25,
+    filterCutoff:0.80,filterResonance:0.08,
+    eqLow:0.52,eqMid:0.62,eqHigh:0.52,
+    chorus:0.15,delayMix:0.0,reverbMix:0.18,reverbType:"plate",reverbDecay:0.5,
+    distortionMix:0.1,leslieMode:0,volume:0.85,
+  }),
+
+  P("TRUMPET",{
+    osc1Wave:"Square",osc1Mix:0.9,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.5,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.0,
+    attack:0.04,decay:0.1,sustain:0.9,release:0.15,
+    filterCutoff:0.88,filterResonance:0.1,
+    eqLow:0.45,eqMid:0.65,eqHigh:0.58,
+    chorus:0.0,delayMix:0.0,reverbMix:0.15,reverbType:"plate",reverbDecay:0.4,
+    distortionMix:0.1,distortionDrive:0.45,leslieMode:0,volume:0.85,
+  }),
+
+  P("TROMBONE",{
+    osc1Wave:"Square",osc1Mix:0.9,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.5,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.15,
+    attack:0.06,decay:0.12,sustain:0.88,release:0.2,
+    filterCutoff:0.75,filterResonance:0.08,
+    eqLow:0.58,eqMid:0.60,eqHigh:0.45,
+    chorus:0.0,delayMix:0.0,reverbMix:0.18,reverbType:"plate",reverbDecay:0.45,
+    distortionMix:0.08,leslieMode:0,volume:0.85,
+  }),
+
+  P("FRENCH HORN",{
+    osc1Wave:"Saw",osc1Mix:0.8,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.4,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.1,
+    attack:0.1,decay:0.15,sustain:0.85,release:0.4,
+    filterCutoff:0.72,filterResonance:0.05,
+    eqLow:0.52,eqMid:0.58,eqHigh:0.48,
+    chorus:0.0,delayMix:0.0,reverbMix:0.25,reverbType:"bigplate",reverbDecay:0.6,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("FLUTE",{
+    osc1Wave:"Sine",osc1Mix:0.9,osc1Detune:0,
+    osc2Wave:"Triangle",osc2Mix:0.3,osc2Detune:0.02,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.0,
+    attack:0.05,decay:0.1,sustain:0.9,release:0.2,
+    filterCutoff:0.92,filterResonance:0.0,
+    eqLow:0.38,eqMid:0.52,eqHigh:0.65,
+    lfoTarget:"Pitch",lfoRate:5.0,lfoDepth:0.05,
+    chorus:0.15,delayMix:0.0,reverbMix:0.2,reverbType:"plate",reverbDecay:0.45,
+    distortionMix:0.0,leslieMode:0,volume:0.82,
+  }),
+
+  P("OBOE",{
+    osc1Wave:"Square",osc1Mix:0.8,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.5,osc2Detune:0.02,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.0,
+    attack:0.04,decay:0.1,sustain:0.88,release:0.18,
+    filterCutoff:0.85,filterResonance:0.12,
+    eqLow:0.42,eqMid:0.62,eqHigh:0.55,
+    chorus:0.0,delayMix:0.0,reverbMix:0.18,reverbType:"plate",reverbDecay:0.4,
+    distortionMix:0.0,leslieMode:0,volume:0.82,
+  }),
+
+  P("DX7 BRASS",{
+    osc1Wave:"Saw",osc1Mix:0.9,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.6,osc2Detune:0.03,
+    osc3Wave:"Triangle",osc3Mix:0.25,osc3Detune:0,subMix:0.1,
+    attack:0.04,decay:0.12,sustain:0.85,release:0.2,
+    filterCutoff:0.82,filterResonance:0.08,
+    eqLow:0.5,eqMid:0.62,eqHigh:0.52,
+    chorus:0.0,delayMix:0.0,reverbMix:0.15,
+    distortionMix:0.1,leslieMode:0,volume:0.85,
+  }),
+
+  // ════════════════════════════════════════════════════════
+  //  FX & TEXTURES  (10)
+  // ════════════════════════════════════════════════════════
+
+  P("LASER",{
+    osc1Wave:"Square",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.6,osc2Detune:0.2,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.0,
+    attack:0.001,decay:0.4,sustain:0.0,release:0.2,
+    filterCutoff:0.9,filterResonance:0.45,
+    eqLow:0.38,eqMid:0.5,eqHigh:0.72,
+    chorus:0.0,delayMix:0.15,delayTime:0.2,delayFeedback:0.35,
+    reverbMix:0.1,distortionMix:0.2,leslieMode:0,volume:0.82,
+  }),
+
+  P("SPACESHIP",{
+    osc1Wave:"Saw",osc1Mix:0.7,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.6,osc2Detune:0.15,
+    osc3Wave:"Triangle",osc3Mix:0.4,osc3Detune:0.1,subMix:0.2,
+    attack:0.3,decay:0.5,sustain:0.75,release:1.0,
+    filterCutoff:0.60,filterResonance:0.3,
+    lfoTarget:"Filter",lfoRate:0.8,lfoDepth:0.4,
+    eqLow:0.5,eqMid:0.5,eqHigh:0.55,
+    chorus:0.5,delayMix:0.3,delayTime:0.4,delayFeedback:0.5,
+    reverbMix:0.4,reverbType:"bigplate",reverbDecay:0.85,
+    distortionMix:0.1,leslieMode:0,volume:0.80,
+  }),
+
+  P("WORMHOLE",{
+    osc1Wave:"Square",osc1Mix:0.6,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.5,osc2Detune:0.12,
+    osc3Wave:"Triangle",osc3Mix:0.4,osc3Detune:0.08,subMix:0.3,
+    attack:1.0,decay:0.8,sustain:0.8,release:2.0,
+    filterCutoff:0.45,filterResonance:0.25,
+    lfoTarget:"Filter",lfoRate:0.12,lfoDepth:0.45,
+    eqLow:0.55,eqMid:0.48,eqHigh:0.5,
+    chorus:0.6,delayMix:0.4,delayTime:0.6,delayFeedback:0.6,
+    reverbMix:0.7,reverbType:"bigplate",reverbDecay:0.95,
+    distortionMix:0.15,leslieMode:0,volume:0.75,
+  }),
+
+  P("GLASS HARM",{
+    osc1Wave:"Sine",osc1Mix:0.8,osc1Detune:0,
+    osc2Wave:"Triangle",osc2Mix:0.5,osc2Detune:0.05,
+    osc3Wave:"Sine",osc3Mix:0.3,osc3Detune:0.1,subMix:0.0,
+    attack:0.08,decay:0.5,sustain:0.4,release:0.9,
+    filterCutoff:0.92,filterResonance:0.15,
+    eqLow:0.38,eqMid:0.5,eqHigh:0.72,
+    chorus:0.3,delayMix:0.2,delayTime:0.3,delayFeedback:0.35,
+    reverbMix:0.5,reverbType:"plate",reverbDecay:0.75,
+    distortionMix:0.0,leslieMode:0,volume:0.78,
+  }),
+
+  P("METAL HIT",{
+    osc1Wave:"Square",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.7,osc2Detune:0.18,
+    osc3Wave:"Square",osc3Mix:0.4,osc3Detune:0.25,subMix:0.0,
+    attack:0.001,decay:0.35,sustain:0.0,release:0.3,
+    filterCutoff:0.88,filterResonance:0.3,
+    eqLow:0.42,eqMid:0.55,eqHigh:0.68,
+    chorus:0.0,delayMix:0.1,delayTime:0.2,delayFeedback:0.2,
+    reverbMix:0.2,reverbType:"plate",reverbDecay:0.5,
+    distortionMix:0.25,distortionDrive:0.6,leslieMode:0,volume:0.82,
+  }),
+
+  P("NOISE SWEEP",{
+    osc1Wave:"Square",osc1Mix:0.5,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.4,osc2Detune:0.08,
+    osc3Wave:"Triangle",osc3Mix:0.3,osc3Detune:0.05,subMix:0.0,
+    attack:2.0,decay:1.0,sustain:0.5,release:2.0,
+    filterCutoff:0.3,filterResonance:0.2,
+    lfoTarget:"Filter",lfoRate:0.08,lfoDepth:0.6,
+    eqLow:0.5,eqMid:0.5,eqHigh:0.55,
+    chorus:0.4,delayMix:0.2,delayTime:0.5,delayFeedback:0.45,
+    reverbMix:0.6,reverbType:"bigplate",reverbDecay:0.92,
+    distortionMix:0.0,leslieMode:0,volume:0.75,
+  }),
+
+  P("GLITCH",{
+    osc1Wave:"Square",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.8,osc2Detune:0.22,
+    osc3Wave:"Saw",osc3Mix:0.5,osc3Detune:0.15,subMix:0.0,
+    attack:0.001,decay:0.12,sustain:0.6,release:0.1,
+    filterCutoff:0.85,filterResonance:0.4,
+    lfoTarget:"Pitch",lfoRate:8.0,lfoDepth:0.25,
+    eqLow:0.45,eqMid:0.55,eqHigh:0.62,
+    chorus:0.0,flangerMix:0.5,flangerDepth:0.8,flangerRate:3.0,
+    delayMix:0.2,delayTime:0.15,delayFeedback:0.45,
+    reverbMix:0.1,distortionMix:0.35,distortionDrive:0.7,
+    leslieMode:0,volume:0.78,
+  }),
+
+  P("SCI-FI PAD",{
+    osc1Wave:"Triangle",osc1Mix:0.7,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.55,osc2Detune:0.1,
+    osc3Wave:"Sine",osc3Mix:0.35,osc3Detune:0.07,subMix:0.1,
+    attack:0.5,decay:0.4,sustain:0.8,release:1.2,
+    filterCutoff:0.65,filterResonance:0.2,
+    lfoTarget:"Filter",lfoRate:0.5,lfoDepth:0.3,
+    eqLow:0.45,eqMid:0.5,eqHigh:0.6,
+    chorus:0.55,delayMix:0.25,delayTime:0.4,delayFeedback:0.45,
+    reverbMix:0.5,reverbType:"bigplate",reverbDecay:0.88,
+    distortionMix:0.0,leslieMode:0,volume:0.78,
+  }),
+
+  P("THUNDER",{
+    osc1Wave:"Square",osc1Mix:0.7,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.6,osc2Detune:0.07,
+    osc3Wave:"Triangle",osc3Mix:0.5,osc3Detune:0.04,subMix:0.8,
+    attack:0.1,decay:1.5,sustain:0.4,release:2.0,
+    filterCutoff:0.35,filterResonance:0.12,
+    eqLow:0.78,eqMid:0.45,eqHigh:0.32,
+    chorus:0.0,delayMix:0.3,delayTime:0.6,delayFeedback:0.5,
+    reverbMix:0.65,reverbType:"bigplate",reverbDecay:0.95,
+    distortionMix:0.2,distortionDrive:0.55,leslieMode:0,volume:0.78,
+  }),
+
+  P("WIND",{
+    osc1Wave:"Triangle",osc1Mix:0.5,osc1Detune:0,
+    osc2Wave:"Triangle",osc2Mix:0.4,osc2Detune:0.09,
+    osc3Wave:"Sine",osc3Mix:0.3,osc3Detune:0.06,subMix:0.0,
+    attack:0.5,decay:0.3,sustain:0.7,release:0.8,
+    filterCutoff:0.55,filterResonance:0.08,
+    lfoTarget:"Pitch",lfoRate:0.4,lfoDepth:0.12,
+    eqLow:0.4,eqMid:0.5,eqHigh:0.62,
+    chorus:0.6,delayMix:0.2,delayTime:0.4,delayFeedback:0.4,
+    reverbMix:0.55,reverbType:"bigplate",reverbDecay:0.88,
+    distortionMix:0.0,leslieMode:0,volume:0.72,
+  }),
+
+  // ════════════════════════════════════════════════════════
+  //  VINTAGE SYNTHS  (10)
+  // ════════════════════════════════════════════════════════
+
+  P("JUNO 106",{
+    osc1Wave:"Saw",osc1Mix:0.9,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.4,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.1,
+    attack:0.02,decay:0.15,sustain:0.85,release:0.35,
+    filterCutoff:0.78,filterResonance:0.12,
+    eqLow:0.52,eqMid:0.5,eqHigh:0.48,
+    chorus:0.65,chorusRate:0.5,chorusDepth:0.38,
+    delayMix:0.0,reverbMix:0.15,reverbType:"plate",reverbDecay:0.5,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("PROPHET-5",{
+    osc1Wave:"Saw",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.7,osc2Detune:0.05,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.05,
+    attack:0.02,decay:0.2,sustain:0.78,release:0.4,
+    filterCutoff:0.75,filterResonance:0.18,
+    eqLow:0.5,eqMid:0.55,eqHigh:0.5,
+    chorus:0.0,delayMix:0.12,delayTime:0.333,delayFeedback:0.35,
+    reverbMix:0.15,reverbType:"plate",reverbDecay:0.5,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("D50 PAD",{
+    osc1Wave:"Triangle",osc1Mix:0.8,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.6,osc2Detune:0.06,
+    osc3Wave:"Sine",osc3Mix:0.35,osc3Detune:0,subMix:0.05,
+    attack:0.3,decay:0.3,sustain:0.85,release:0.8,
+    filterCutoff:0.80,filterResonance:0.06,
+    eqLow:0.5,eqMid:0.52,eqHigh:0.5,
+    chorus:0.4,chorusRate:0.5,chorusDepth:0.28,
+    delayMix:0.1,delayTime:0.4,delayFeedback:0.35,
+    reverbMix:0.35,reverbType:"bigplate",reverbDecay:0.72,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("OB-6 LEAD",{
+    osc1Wave:"Saw",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.85,osc2Detune:0.07,
+    osc3Wave:"Square",osc3Mix:0.35,osc3Detune:0,subMix:0.0,
+    attack:0.015,decay:0.18,sustain:0.82,release:0.35,
+    filterCutoff:0.80,filterResonance:0.2,
+    eqLow:0.5,eqMid:0.58,eqHigh:0.52,
+    chorus:0.3,chorusRate:0.5,chorusDepth:0.25,
+    delayMix:0.12,delayTime:0.333,delayFeedback:0.35,
+    reverbMix:0.12,reverbType:"plate",reverbDecay:0.45,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("SYSTEM-100",{
+    osc1Wave:"Saw",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.6,osc2Detune:0.03,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.15,
+    attack:0.01,decay:0.22,sustain:0.68,release:0.3,
+    filterCutoff:0.65,filterResonance:0.32,
+    eqLow:0.52,eqMid:0.55,eqHigh:0.48,
+    chorus:0.0,delayMix:0.1,delayTime:0.28,delayFeedback:0.3,
+    reverbMix:0.1,reverbType:"plate",reverbDecay:0.4,
+    distortionMix:0.1,leslieMode:0,volume:0.85,
+  }),
+
+  P("PPG WAVE",{
+    osc1Wave:"Square",osc1Mix:0.9,osc1Detune:0,
+    osc2Wave:"Triangle",osc2Mix:0.6,osc2Detune:0.07,
+    osc3Wave:"Saw",osc3Mix:0.3,osc3Detune:0.04,subMix:0.0,
+    attack:0.05,decay:0.25,sustain:0.75,release:0.5,
+    filterCutoff:0.72,filterResonance:0.22,
+    eqLow:0.48,eqMid:0.55,eqHigh:0.55,
+    chorus:0.25,delayMix:0.12,delayTime:0.35,delayFeedback:0.35,
+    reverbMix:0.2,reverbType:"plate",reverbDecay:0.55,
+    distortionMix:0.05,leslieMode:0,volume:0.85,
+  }),
+
+  P("M1 PIANO",{
+    osc1Wave:"Triangle",osc1Mix:0.88,osc1Detune:0,
+    osc2Wave:"Sine",osc2Mix:0.5,osc2Detune:0.02,
+    osc3Wave:"Sine",osc3Mix:0.2,osc3Detune:0,subMix:0.08,
+    attack:0.003,decay:0.5,sustain:0.2,release:0.6,
+    filterCutoff:0.90,filterResonance:0.0,
+    eqLow:0.48,eqMid:0.55,eqHigh:0.52,
+    chorus:0.2,chorusRate:0.4,chorusDepth:0.15,
+    delayMix:0.0,reverbMix:0.2,reverbType:"plate",reverbDecay:0.5,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("FAIRLIGHT",{
+    osc1Wave:"Saw",osc1Mix:0.8,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.5,osc2Detune:0.08,
+    osc3Wave:"Triangle",osc3Mix:0.4,osc3Detune:0.04,subMix:0.1,
+    attack:0.04,decay:0.3,sustain:0.7,release:0.5,
+    filterCutoff:0.78,filterResonance:0.1,
+    eqLow:0.5,eqMid:0.55,eqHigh:0.52,
+    chorus:0.3,delayMix:0.12,delayTime:0.35,delayFeedback:0.35,
+    reverbMix:0.25,reverbType:"plate",reverbDecay:0.6,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("GAIA LEAD",{
+    osc1Wave:"Saw",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.5,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.15,osc3Detune:0,subMix:0.2,
+    attack:0.01,decay:0.1,sustain:0.88,release:0.15,
+    filterCutoff:1.0,filterResonance:0.0,
+    eqLow:0.5,eqMid:0.55,eqHigh:0.5,
+    chorus:0.25,delayMix:0.2,delayTime:0.375,delayFeedback:0.35,
+    reverbMix:0.0,distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("PLUCK",{
+    osc1Wave:"Saw",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.3,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.0,
+    attack:0.001,decay:0.25,sustain:0.0,release:0.2,
+    filterCutoff:0.80,filterResonance:0.1,
+    eqLow:0.4,eqMid:0.5,eqHigh:0.6,
+    chorus:0.0,delayMix:0.15,delayTime:0.25,delayFeedback:0.3,
+    reverbMix:0.08,reverbType:"plate",reverbDecay:0.3,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  // ════════════════════════════════════════════════════════
+  //  EXTRA GAIA/JUNO/ORIGINALI  (ultimi per arrivare a 120)
+  // ════════════════════════════════════════════════════════
+
+  P("ELECTRIC PIANO",{
+    osc1Wave:"Sine",osc1Mix:0.9,osc1Detune:0,
+    osc2Wave:"Triangle",osc2Mix:0.5,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.1,
+    attack:0.01,decay:0.4,sustain:0.3,release:0.5,
+    filterCutoff:0.9,filterResonance:0.0,
+    eqLow:0.45,eqMid:0.55,eqHigh:0.5,
+    chorus:0.0,delayMix:0.1,delayTime:0.3,delayFeedback:0.2,
+    reverbMix:0.1,reverbType:"plate",reverbDecay:0.4,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("BASS GUITAR",{
+    osc1Wave:"Square",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Triangle",osc2Mix:0.4,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.5,
+    osc1Attack:0.004,osc1Decay:0.35,osc1Sustain:0.55,osc1Release:0.18,
+    attack:0.004,decay:0.35,sustain:0.55,release:0.18,
+    filterCutoff:0.52,filterResonance:0.12,
+    eqLow:0.68,eqMid:0.52,eqHigh:0.38,
+    combMix:0.2,combFreq:60,combFeedback:0.55,
+    noiseMix:0.04,noiseColor:0.5,noiseQ:0.4,
+    softSatAmount:0.45,
+    chorus:0.0,delayMix:0.0,reverbMix:0.04,
+    distortionMix:0.06,distortionDrive:0.35,leslieMode:0,volume:0.88,
+  }),
+
+  P("LFO WOBBLE",{
+    osc1Wave:"Saw",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.5,osc2Detune:0.04,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.3,
+    attack:0.01,decay:0.2,sustain:0.8,release:0.3,
+    filterCutoff:0.60,filterResonance:0.4,
+    lfoTarget:"Filter",lfoRate:3.0,lfoDepth:0.55,
+    eqLow:0.58,eqMid:0.5,eqHigh:0.42,
+    chorus:0.0,delayMix:0.1,reverbMix:0.08,
+    distortionMix:0.12,leslieMode:0,volume:0.85,
+  }),
+
+  P("PAD + LEAD",{
+    osc1Wave:"Saw",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.6,osc2Detune:0.07,
+    osc3Wave:"Square",osc3Mix:0.3,osc3Detune:0,subMix:0.0,
+    attack:0.15,decay:0.2,sustain:0.88,release:0.6,
+    filterCutoff:0.82,filterResonance:0.12,
+    eqLow:0.5,eqMid:0.55,eqHigh:0.52,
+    chorus:0.45,chorusRate:0.55,chorusDepth:0.3,
+    delayMix:0.15,delayTime:0.375,delayFeedback:0.38,
+    reverbMix:0.25,reverbType:"plate",reverbDecay:0.6,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("RETRO SYNC",{
+    osc1Wave:"Square",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.7,osc2Detune:0.1,
+    osc3Wave:"Triangle",osc3Mix:0.3,osc3Detune:0.05,subMix:0.0,
+    attack:0.01,decay:0.15,sustain:0.82,release:0.25,
+    filterCutoff:0.78,filterResonance:0.28,
+    eqLow:0.48,eqMid:0.58,eqHigh:0.55,
+    chorus:0.2,flangerMix:0.3,flangerDepth:0.6,flangerRate:0.35,
+    delayMix:0.12,delayTime:0.3,delayFeedback:0.32,
+    reverbMix:0.12,reverbType:"plate",reverbDecay:0.45,
+    distortionMix:0.05,leslieMode:0,volume:0.85,
+  }),
+
+  // ── VIBRANIAM ORIGINALS ──
+  P("VIBRANIAM-TEST", {
+    osc1Wave:"Triangle", osc1Mix:0.85, osc1Detune:0, osc1Pan:-0.15,
+    osc2Wave:"Triangle", osc2Mix:0.7, osc2Detune:0.05, osc2Pan:0.15,
+    osc3Wave:"Sine", osc3Mix:0.3, osc3Detune:0, osc3Pan:0,
+    subMix:0.15,
+    osc1Attack:1, osc1Decay:0.12, osc1Sustain:0.8, osc1Release:1,
+    osc2Attack:0.03, osc2Decay:0.12, osc2Sustain:0.8, osc2Release:0.35,
+    osc3Attack:0.03, osc3Decay:0.12, osc3Sustain:0.8, osc3Release:0.35,
+    attack:0.45, decay:0.35, sustain:0.88, release:1.1,
+    lfoRate:0.5, lfoDepth:0, lfoTarget:"Pitch",
+    filterCutoff:0.72, filterResonance:0,
+    eqLow:0.55, eqMid:0.5, eqHigh:0.45,
+    chorus:0.5, chorusRate:0.45, chorusDepth:0.3,
+    delayMix:0.1, delayTime:0.45, delayFeedback:0.35,
+    reverbMix:0.45, reverbType:"bigplate", reverbDecay:0.82,
+    osc1Active:true, osc2Active:false, osc3Active:true, subActive:true,
+    volume:0.85,
+  }),
+
+  P("VIBRANIAM-03", {
+    osc1Wave:"Pulse", osc1Mix:0.85, osc1Detune:0, osc1Pan:-0.2,
+    osc2Wave:"Triangle", osc2Mix:0.7, osc2Detune:0.05, osc2Pan:0.2,
+    osc3Wave:"Triangle", osc3Mix:0.3, osc3Detune:0, osc3Pan:0,
+    subMix:0.15,
+    osc1Attack:1, osc1Decay:1, osc1Sustain:0.375, osc1Release:0.55,
+    osc2Attack:0.03, osc2Decay:0.12, osc2Sustain:0.8, osc2Release:0.35,
+    osc3Attack:0.03, osc3Decay:0.12, osc3Sustain:0.8, osc3Release:0.35,
+    subAttack:1, subDecay:0.64, subSustain:0.575, subRelease:0,
+    attack:0.45, decay:0.35, sustain:0.88, release:1.1,
+    hold:0.75, decay2:1, sustain2:1,
+    lfoRate:1.94, lfoDepth:0.23, lfoTarget:"Filter",
+    filterCutoff:0.72, filterResonance:0,
+    eqLow:0.55, eqMid:0.5, eqHigh:0.45,
+    chorus:0.16, chorusRate:2.85, chorusDepth:0.20,
+    delayMix:0.93, delayTime:0.45, delayFeedback:0.35,
+    multiTapMix:1, multiTapBPM:240, multiTapTaps:4,
+    flangerMix:0.74, flangerDepth:0.31, flangerRate:0.74,
+    distortionMix:0.49, distortionDrive:0.21,
+    reverbMix:1, reverbType:"bigplate", reverbDecay:1.0,
+    fmAmount:64.5, fmRatio:5, fmEnvelope:100, fmFeedback:85,
+    osc1Active:true, osc2Active:false, osc3Active:true, subActive:true,
+    volume:0.72,
+  }),
+
+  P("VIBRANIAM-04", {
+    osc1Wave:"Sine", osc1Mix:0.85, osc1Detune:0, osc1Pan:-0.2,
+    osc2Wave:"Triangle", osc2Mix:0.7, osc2Detune:0.05, osc2Pan:0.2,
+    osc3Wave:"Triangle", osc3Mix:0.3, osc3Detune:0, osc3Pan:0,
+    subMix:0.15,
+    osc1Attack:1, osc1Decay:1, osc1Sustain:0.375, osc1Release:0.55,
+    osc2Attack:0.03, osc2Decay:0.12, osc2Sustain:0.8, osc2Release:0.35,
+    osc3Attack:0.03, osc3Decay:0.12, osc3Sustain:0.8, osc3Release:0.35,
+    subAttack:1, subDecay:0.64, subSustain:0.575, subRelease:0,
+    attack:0.45, decay:0.35, sustain:0.88, release:1.1,
+    hold:0.75, decay2:1, sustain2:1,
+    lfoRate:0.14, lfoDepth:0.10, lfoTarget:"Filter",
+    filterCutoff:0.47, filterResonance:0.89,
+    eqLow:0.55, eqMid:0.5, eqHigh:0.45,
+    chorus:0.82, chorusRate:6.81, chorusDepth:0.20,
+    delayMix:0.56, delayTime:1.246, delayFeedback:0.71,
+    multiTapMix:1, multiTapBPM:240, multiTapTaps:4,
+    flangerMix:0.74, flangerDepth:0.31, flangerRate:0.74,
+    distortionMix:0.16, distortionDrive:0.32,
+    reverbMix:1, reverbType:"bigplate", reverbDecay:1.0,
+    fmAmount:64.5, fmRatio:2, fmEnvelope:67.7, fmFeedback:85,
+    osc1Active:true, osc2Active:false, osc3Active:true, subActive:true,
+    volume:0.72,
+  }),
+
+  // ════════════════════════════════════════════════════════
+  //  ABSYNTH FX COLLECTION  (25 preset con nuovi effetti)
+  // ════════════════════════════════════════════════════════
+
+  // ── PAD ETEREO con Shimmer + Granular ──
+  P("VOID PAD",{
+    osc1Wave:"Sine",osc1Mix:0.7,osc1Detune:0,
+    osc2Wave:"Triangle",osc2Mix:0.5,osc2Detune:0.04,
+    osc3Wave:"Sine",osc3Mix:0.3,osc3Detune:0.08,subMix:0.0,
+    attack:1.2,decay:0.5,sustain:0.85,release:2.0,
+    filterCutoff:0.65,filterResonance:0.05,
+    reverbMix:0.5,reverbType:"bigplate",reverbDecay:0.9,reverbPreDelay:0.04,
+    shimmerAmount:0.15,
+    granularMix:0.4,granularFreeze:0.92,
+    stereoWidth:0.7,
+    chorus:0.2,chorusRate:0.3,chorusDepth:0.2,
+    delayMix:0.0,distortionMix:0.0,leslieMode:0,volume:0.80,
+  }),
+
+  P("NEBULA",{
+    osc1Wave:"Triangle",osc1Mix:0.8,osc1Detune:0,
+    osc2Wave:"Sine",osc2Mix:0.6,osc2Detune:0.06,
+    osc3Wave:"Triangle",osc3Mix:0.3,osc3Detune:0.12,subMix:0.0,
+    attack:2.0,decay:1.0,sustain:0.7,release:3.0,
+    filterCutoff:0.55,filterResonance:0.0,
+    reverbMix:0.65,reverbType:"bigplate",reverbDecay:0.95,
+    shimmerAmount:0.15,
+    granularMix:0.6,granularFreeze:0.95,
+    stereoWidth:0.9,
+    autoPanMix:0.5,autoPanRate:0.15,autoPanDepth:0.6,
+    delayMix:0.0,distortionMix:0.0,leslieMode:0,volume:0.75,
+  }),
+
+  P("FROZEN TIME",{
+    osc1Wave:"Sine",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Sine",osc2Mix:0.4,osc2Detune:0.03,
+    osc3Wave:"Triangle",osc3Mix:0.2,osc3Detune:0,subMix:0.0,
+    attack:3.0,decay:0.5,sustain:0.9,release:4.0,
+    filterCutoff:0.50,filterResonance:0.0,
+    reverbMix:0.7,reverbType:"bigplate",reverbDecay:0.98,
+    shimmerAmount:0.15,
+    granularMix:0.9,granularFreeze:0.97,
+    stereoWidth:0.8,
+    delayMix:0.0,distortionMix:0.0,leslieMode:0,volume:0.72,
+  }),
+
+  // ── BASSI con Wavefolder + Comb ──
+  P("DEEP WOBBLE",{
+    osc1Wave:"Saw",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.6,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.5,
+    attack:0.005,decay:0.3,sustain:0.7,release:0.2,
+    filterCutoff:0.45,filterResonance:0.3,
+    lfoTarget:"Filter",lfoRate:2.5,lfoDepth:0.4,
+    wavefoldMix:0.5,wavefoldAmount:0.6,
+    combMix:0.2,combFreq:55,combFeedback:0.5,
+    eqLow:0.65,eqMid:0.5,eqHigh:0.38,
+    distortionMix:0.1,reverbMix:0.05,leslieMode:0,volume:0.88,
+  }),
+
+  P("METAL BASS",{
+    osc1Wave:"Square",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.7,osc2Detune:0.02,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.4,
+    attack:0.003,decay:0.2,sustain:0.6,release:0.15,
+    filterCutoff:0.52,filterResonance:0.2,
+    wavefoldMix:0.7,wavefoldAmount:0.8,
+    distortionMix:0.2,distortionDrive:0.6,
+    eqLow:0.68,eqMid:0.52,eqHigh:0.35,
+    reverbMix:0.03,delayMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("FRETLESS BASS",{
+    osc1Wave:"Triangle",osc1Mix:0.85,osc1Detune:0,
+    osc2Wave:"Sine",osc2Mix:0.45,osc2Detune:0.01,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.30,
+    osc1Attack:0.012,osc1Decay:0.45,osc1Sustain:0.60,osc1Release:0.25,
+    attack:0.012,decay:0.45,sustain:0.60,release:0.25,
+    filterCutoff:0.58,filterResonance:0.04,
+    lfoTarget:"Pitch",lfoRate:5.0,lfoDepth:0.018,
+    combMix:0.25,combFreq:75,combFeedback:0.58,
+    eqLow:0.64,eqMid:0.54,eqHigh:0.38,
+    noiseMix:0.05,noiseColor:0.75,noiseQ:0.55,
+    softSatAmount:0.38,
+    chorus:0.08,chorusRate:0.3,chorusDepth:0.1,
+    reverbMix:0.06,reverbType:"plate",reverbDecay:0.3,
+    distortionMix:0.0,leslieMode:0,volume:0.86,
+  }),
+
+  // ── CAMPANE / FX con Ring Modulator ──
+  P("BELL TOWER",{
+    osc1Wave:"Sine",osc1Mix:0.8,osc1Detune:0,
+    osc2Wave:"Triangle",osc2Mix:0.4,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.0,
+    attack:0.001,decay:1.5,sustain:0.0,release:1.0,
+    filterCutoff:0.85,filterResonance:0.1,
+    ringMix:0.6,ringFreq:280,
+    reverbMix:0.5,reverbType:"bigplate",reverbDecay:0.85,
+    shimmerAmount:0.15,
+    delayMix:0.1,delayTime:0.5,delayFeedback:0.3,
+    distortionMix:0.0,leslieMode:0,volume:0.82,
+  }),
+
+  P("ALIEN METAL",{
+    osc1Wave:"Square",osc1Mix:0.8,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.5,osc2Detune:0.1,
+    osc3Wave:"Triangle",osc3Mix:0.3,osc3Detune:0,subMix:0.0,
+    attack:0.001,decay:0.8,sustain:0.2,release:0.5,
+    filterCutoff:0.75,filterResonance:0.2,
+    ringMix:0.8,ringFreq:137,
+    wavefoldMix:0.3,wavefoldAmount:0.5,
+    reverbMix:0.3,reverbType:"plate",reverbDecay:0.6,
+    distortionMix:0.05,leslieMode:0,volume:0.80,
+  }),
+
+  P("DALEK VOICE",{
+    osc1Wave:"Saw",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.3,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.0,
+    attack:0.01,decay:0.1,sustain:0.9,release:0.1,
+    filterCutoff:0.7,filterResonance:0.1,
+    ringMix:0.9,ringFreq:50,
+    bitMix:0.3,bitDepth:6,
+    distortionMix:0.2,distortionDrive:0.4,
+    reverbMix:0.1,delayMix:0.0,leslieMode:0,volume:0.82,
+  }),
+
+  // ── ARCHI / STRINGS più realistici con Formant + Shimmer ──
+  P("LUSH STRINGS",{
+    osc1Wave:"Saw",osc1Mix:0.9,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.75,osc2Detune:0.07,
+    osc3Wave:"Triangle",osc3Mix:0.35,osc3Detune:0.12,subMix:0.0,
+    osc1Attack:0.10,osc1Decay:0.20,osc1Sustain:0.90,osc1Release:0.55,
+    attack:0.10,decay:0.20,sustain:0.90,release:0.55,
+    filterCutoff:0.68,filterResonance:0.04,
+    lfoTarget:"Pitch",lfoRate:5.8,lfoDepth:0.025,
+    chorus:0.55,chorusRate:0.35,chorusDepth:0.35,
+    reverbMix:0.48,reverbType:"bigplate",reverbDecay:0.78,reverbPreDelay:0.02,
+    shimmerAmount:0.18,
+    stereoWidth:0.65,
+    formantMix:0.12,formantVowel:0,
+    eqLow:0.50,eqMid:0.54,eqHigh:0.52,
+    noiseMix:0.07,noiseColor:0.85,noiseQ:0.6,
+    softSatAmount:0.28,
+    distortionMix:0.0,leslieMode:0,volume:0.81,
+  }),
+
+  P("CELLO SECTION",{
+    osc1Wave:"Saw",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.55,osc2Detune:0.05,
+    osc3Wave:"Sine",osc3Mix:0.25,osc3Detune:0,subMix:0.12,
+    osc1Attack:0.12,osc1Decay:0.25,osc1Sustain:0.88,osc1Release:0.60,
+    attack:0.12,decay:0.25,sustain:0.88,release:0.60,
+    filterCutoff:0.60,filterResonance:0.06,
+    lfoTarget:"Pitch",lfoRate:5.2,lfoDepth:0.028,
+    chorus:0.28,chorusRate:0.3,chorusDepth:0.2,
+    reverbMix:0.42,reverbType:"bigplate",reverbDecay:0.72,reverbPreDelay:0.025,
+    formantMix:0.18,formantVowel:0,
+    eqLow:0.60,eqMid:0.50,eqHigh:0.43,
+    noiseMix:0.09,noiseColor:0.90,noiseQ:0.5,
+    softSatAmount:0.32,
+    distortionMix:0.0,leslieMode:0,volume:0.82,
+  }),
+
+  P("VIOLIN SOLO",{
+    osc1Wave:"Saw",osc1Mix:0.88,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.22,osc2Detune:0.02,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.0,
+    osc1Attack:0.09,osc1Decay:0.15,osc1Sustain:0.92,osc1Release:0.38,
+    attack:0.09,decay:0.15,sustain:0.92,release:0.38,
+    filterCutoff:0.72,filterResonance:0.08,
+    lfoTarget:"Pitch",lfoRate:6.2,lfoDepth:0.035,
+    chorus:0.12,chorusRate:0.4,chorusDepth:0.15,
+    reverbMix:0.28,reverbType:"plate",reverbDecay:0.58,reverbPreDelay:0.015,
+    formantMix:0.22,formantVowel:1,
+    eqLow:0.40,eqMid:0.60,eqHigh:0.62,
+    noiseMix:0.11,noiseColor:0.88,noiseQ:0.72,
+    softSatAmount:0.22,
+    distortionMix:0.0,leslieMode:0,volume:0.82,
+  }),
+
+  // ── VOCE ETEREA con Formant + Shimmer ──
+  P("ANGEL VOICE",{
+    osc1Wave:"Sine",osc1Mix:0.82,osc1Detune:0,
+    osc2Wave:"Triangle",osc2Mix:0.38,osc2Detune:0.03,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.0,
+    osc1Attack:0.18,osc1Decay:0.35,osc1Sustain:0.82,osc1Release:0.65,
+    attack:0.18,decay:0.35,sustain:0.82,release:0.65,
+    filterCutoff:0.65,filterResonance:0.04,
+    lfoTarget:"Pitch",lfoRate:5.0,lfoDepth:0.015,
+    formantMix:0.65,formantVowel:0,
+    shimmerAmount:0.15,
+    reverbMix:0.52,reverbType:"bigplate",reverbDecay:0.88,reverbPreDelay:0.03,
+    chorus:0.22,chorusRate:0.25,chorusDepth:0.2,
+    stereoWidth:0.55,
+    noiseMix:0.04,noiseColor:1.0,noiseQ:1.1,
+    softSatAmount:0.12,
+    distortionMix:0.0,leslieMode:0,volume:0.79,
+  }),
+
+  P("CHOIR",{
+    osc1Wave:"Saw",osc1Mix:0.72,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.62,osc2Detune:0.08,
+    osc3Wave:"Triangle",osc3Mix:0.42,osc3Detune:0.05,subMix:0.0,
+    osc1Attack:0.22,osc1Decay:0.45,osc1Sustain:0.78,osc1Release:0.75,
+    attack:0.22,decay:0.45,sustain:0.78,release:0.75,
+    filterCutoff:0.63,filterResonance:0.04,
+    lfoTarget:"Pitch",lfoRate:4.8,lfoDepth:0.020,
+    formantMix:0.58,formantVowel:2,
+    chorus:0.52,chorusRate:0.28,chorusDepth:0.42,
+    reverbMix:0.58,reverbType:"bigplate",reverbDecay:0.90,reverbPreDelay:0.035,
+    stereoWidth:0.72,
+    noiseMix:0.06,noiseColor:0.92,noiseQ:0.85,
+    softSatAmount:0.18,
+    distortionMix:0.0,leslieMode:0,volume:0.77,
+  }),
+
+  // ── LEAD con Wavefolder ──
+  P("WARP LEAD",{
+    osc1Wave:"Saw",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.5,osc2Detune:0.05,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.0,
+    attack:0.01,decay:0.15,sustain:0.85,release:0.2,
+    filterCutoff:0.78,filterResonance:0.2,
+    wavefoldMix:0.6,wavefoldAmount:0.7,
+    reverbMix:0.15,reverbType:"plate",reverbDecay:0.45,
+    delayMix:0.15,delayTime:0.333,delayFeedback:0.35,
+    distortionMix:0.05,leslieMode:0,volume:0.83,
+  }),
+
+  P("CRYSTAL LEAD",{
+    osc1Wave:"Triangle",osc1Mix:0.9,osc1Detune:0,
+    osc2Wave:"Sine",osc2Mix:0.5,osc2Detune:0.08,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.0,
+    attack:0.005,decay:0.2,sustain:0.7,release:0.3,
+    filterCutoff:0.88,filterResonance:0.15,
+    combMix:0.3,combFreq:440,combFeedback:0.6,
+    shimmerAmount:0.15,
+    reverbMix:0.2,reverbType:"plate",reverbDecay:0.5,
+    delayMix:0.12,delayTime:0.25,delayFeedback:0.3,
+    distortionMix:0.0,leslieMode:0,volume:0.83,
+  }),
+
+  // ── TEXTURE / FX ──
+  P("GAMEBOY",{
+    osc1Wave:"Square",osc1Mix:1.0,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.5,osc2Detune:0.12,
+    osc3Wave:"Triangle",osc3Mix:0.3,osc3Detune:0,subMix:0.2,
+    attack:0.005,decay:0.1,sustain:0.8,release:0.1,
+    filterCutoff:1.0,filterResonance:0.0,
+    bitMix:0.9,bitDepth:4,
+    reverbMix:0.0,delayMix:0.12,delayTime:0.2,delayFeedback:0.25,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("TAPE NOISE",{
+    osc1Wave:"Saw",osc1Mix:0.6,osc1Detune:0,
+    osc2Wave:"Square",osc2Mix:0.4,osc2Detune:0.08,
+    osc3Wave:"Triangle",osc3Mix:0.3,osc3Detune:0.15,subMix:0.0,
+    attack:0.05,decay:0.3,sustain:0.7,release:0.4,
+    filterCutoff:0.55,filterResonance:0.05,
+    bitMix:0.5,bitDepth:6,
+    wavefoldMix:0.2,wavefoldAmount:0.3,
+    reverbMix:0.2,reverbType:"plate",reverbDecay:0.5,
+    chorus:0.2,distortionMix:0.08,leslieMode:0,volume:0.80,
+  }),
+
+  P("SPACE DRONE",{
+    osc1Wave:"Saw",osc1Mix:0.6,osc1Detune:0,
+    osc2Wave:"Triangle",osc2Mix:0.5,osc2Detune:0.09,
+    osc3Wave:"Sine",osc3Mix:0.4,osc3Detune:0.18,subMix:0.0,
+    attack:2.5,decay:1.0,sustain:0.9,release:3.0,
+    filterCutoff:0.48,filterResonance:0.08,
+    lfoTarget:"Filter",lfoRate:0.08,lfoDepth:0.25,
+    granularMix:0.5,granularFreeze:0.90,
+    reverbMix:0.6,reverbType:"bigplate",reverbDecay:0.95,
+    stereoWidth:0.8,autoPanMix:0.4,autoPanRate:0.05,autoPanDepth:0.7,
+    distortionMix:0.0,leslieMode:0,volume:0.75,
+  }),
+
+  P("PULSE CITY",{
+    osc1Wave:"Square",osc1Mix:0.9,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.5,osc2Detune:0.05,
+    osc3Wave:"Square",osc3Mix:0.3,osc3Detune:0.10,subMix:0.0,
+    attack:0.005,decay:0.15,sustain:0.7,release:0.15,
+    filterCutoff:0.72,filterResonance:0.3,
+    autoPanMix:0.7,autoPanRate:4.0,autoPanDepth:0.9,
+    delayMix:0.2,delayTime:0.25,delayFeedback:0.4,
+    reverbMix:0.1,distortionMix:0.05,leslieMode:0,volume:0.83,
+  }),
+
+  // ── PIANO più realistico con Comb Filter ──
+  P("GRAND PIANO",{
+    osc1Wave:"Triangle",osc1Mix:0.92,osc1Detune:0,
+    osc2Wave:"Sine",osc2Mix:0.55,osc2Detune:0,
+    osc3Wave:"Sine",osc3Mix:0.18,osc3Detune:0,subMix:0.08,
+    osc1Attack:0.001,osc1Decay:1.0,osc1Sustain:0.10,osc1Release:0.75,
+    attack:0.001,decay:1.0,sustain:0.10,release:0.75,
+    filterCutoff:0.94,filterResonance:0.0,
+    combMix:0.38,combFreq:262,combFeedback:0.52,
+    reverbMix:0.14,reverbType:"plate",reverbDecay:0.38,reverbPreDelay:0.01,
+    eqLow:0.46,eqMid:0.55,eqHigh:0.58,
+    noiseMix:0.03,noiseColor:0.25,noiseQ:1.6,
+    softSatAmount:0.18,
+    distortionMix:0.0,leslieMode:0,volume:0.85,
+  }),
+
+  P("UPRIGHT PIANO",{
+    osc1Wave:"Triangle",osc1Mix:0.88,osc1Detune:0,
+    osc2Wave:"Sine",osc2Mix:0.42,osc2Detune:0.01,
+    osc3Wave:"Sine",osc3Mix:0.0,subMix:0.06,
+    osc1Attack:0.002,osc1Decay:0.72,osc1Sustain:0.08,osc1Release:0.52,
+    attack:0.002,decay:0.72,sustain:0.08,release:0.52,
+    filterCutoff:0.78,filterResonance:0.0,
+    combMix:0.32,combFreq:220,combFeedback:0.48,
+    bitMix:0.08,bitDepth:14,
+    reverbMix:0.10,reverbType:"plate",reverbDecay:0.32,reverbPreDelay:0.01,
+    eqLow:0.54,eqMid:0.50,eqHigh:0.46,
+    noiseMix:0.05,noiseColor:0.38,noiseQ:1.3,
+    softSatAmount:0.28,
+    distortionMix:0.0,leslieMode:0,volume:0.84,
+  }),
+
+  // ── LEAD ABSYNTH style ──
+  P("ABSYNTH PAD",{
+    osc1Wave:"Triangle",osc1Mix:0.7,osc1Detune:0,
+    osc2Wave:"Sine",osc2Mix:0.5,osc2Detune:0.05,
+    osc3Wave:"Triangle",osc3Mix:0.4,osc3Detune:0.10,subMix:0.0,
+    attack:0.8,decay:0.5,sustain:0.80,release:1.5,
+    filterCutoff:0.60,filterResonance:0.05,
+    wavefoldMix:0.35,wavefoldAmount:0.45,
+    shimmerAmount:0.15,
+    granularMix:0.3,granularFreeze:0.88,
+    reverbMix:0.55,reverbType:"bigplate",reverbDecay:0.90,
+    stereoWidth:0.75,
+    chorus:0.25,distortionMix:0.0,leslieMode:0,volume:0.78,
+  }),
+
+  P("MORPHING CLOUD",{
+    osc1Wave:"Sine",osc1Mix:0.8,osc1Detune:0,
+    osc2Wave:"Triangle",osc2Mix:0.6,osc2Detune:0.07,
+    osc3Wave:"Sine",osc3Mix:0.3,osc3Detune:0.14,subMix:0.0,
+    attack:1.5,decay:1.0,sustain:0.75,release:2.5,
+    filterCutoff:0.55,filterResonance:0.03,
+    lfoTarget:"Filter",lfoRate:0.12,lfoDepth:0.2,
+    wavefoldMix:0.25,wavefoldAmount:0.4,
+    granularMix:0.7,granularFreeze:0.93,
+    shimmerAmount:0.15,
+    autoPanMix:0.4,autoPanRate:0.08,autoPanDepth:0.5,
+    reverbMix:0.65,reverbType:"bigplate",reverbDecay:0.96,
+    stereoWidth:0.85,
+    distortionMix:0.0,leslieMode:0,volume:0.74,
+  }),
+
+  P("DIGITAL RAIN",{
+    osc1Wave:"Square",osc1Mix:0.7,osc1Detune:0,
+    osc2Wave:"Saw",osc2Mix:0.4,osc2Detune:0.06,
+    osc3Wave:"Triangle",osc3Mix:0.3,osc3Detune:0.12,subMix:0.0,
+    attack:0.02,decay:0.4,sustain:0.6,release:0.5,
+    filterCutoff:0.68,filterResonance:0.15,
+    bitMix:0.35,bitDepth:7,
+    ringMix:0.2,ringFreq:220,
+    pitchMix:0.3,pitchShift:-12,
+    reverbMix:0.35,reverbType:"plate",reverbDecay:0.65,
+    delayMix:0.2,delayTime:0.333,delayFeedback:0.4,
+    distortionMix:0.05,leslieMode:0,volume:0.80,
+  }),
+
+  // ── WAVETABLE PRESETS ──────────────────────────────────────────────────────
+  // Sfruttano le nuove forme d'onda PeriodicWave + OscFX per-oscillatore
+
+  // PIANO & KEYS
+  P("HAMMOND B3",{
+    osc1Wave:"Organ",    osc1Mix:0.9,  osc1Pan:-0.15,
+    osc2Wave:"Organ",    osc2Mix:0.7,  osc2Detune:0.008, osc2Pan:0.15,
+    osc3Wave:"SoftSine", osc3Mix:0.3,  osc3Pan:0.0,
+    osc1Attack:0.008, osc1Decay:0.1,  osc1Sustain:0.95, osc1Release:0.08,
+    osc2Attack:0.012, osc2Decay:0.1,  osc2Sustain:0.90, osc2Release:0.08,
+    osc3Attack:0.02,  osc3Decay:0.2,  osc3Sustain:0.70, osc3Release:0.12,
+    osc1ChorusDepth:0.3, osc1ChorusRate:0.8,
+    osc2ChorusDepth:0.4, osc2ChorusRate:1.2,
+    leslieMode:1,
+    reverbMix:0.15, reverbType:"room", reverbDecay:0.4,
+    filterCutoff:0.85, filterResonance:0.05,
+    volume:0.88,
+  }),
+
+  P("CLAVINET FUNK",{
+    osc1Wave:"Clavinet", osc1Mix:1.0,  osc1Pan:-0.1,
+    osc2Wave:"PWM",      osc2Mix:0.35, osc2Detune:0.012, osc2Pan:0.1,
+    osc3Wave:"Sine",     osc3Mix:0.15, osc3Pan:0.0,
+    osc1Attack:0.001, osc1Decay:0.25, osc1Sustain:0.2,  osc1Release:0.08,
+    osc2Attack:0.002, osc2Decay:0.35, osc2Sustain:0.15, osc2Release:0.1,
+    osc3Attack:0.001, osc3Decay:0.15, osc3Sustain:0.1,  osc3Release:0.05,
+    osc1Drive:0.45, osc2Drive:0.2,
+    osc1FilterFreq:0.7, osc1FilterType:"bandpass",
+    filterCutoff:0.75, filterResonance:0.15,
+    reverbMix:0.08, reverbType:"room",
+    volume:0.85,
+  }),
+
+  P("BELL PIANO",{
+    osc1Wave:"Bell",     osc1Mix:0.80, osc1Pan:-0.2,
+    osc2Wave:"SoftSine", osc2Mix:0.40, osc2Detune:0.005, osc2Pan:0.2,
+    osc3Wave:"Sine",     osc3Mix:0.20, osc3Pan:0.0,
+    osc1Attack:0.002, osc1Decay:0.8,  osc1Sustain:0.05, osc1Decay2:0, osc1Sustain2:0, osc1Release:0.6,
+    osc2Attack:0.003, osc2Decay:1.0,  osc2Sustain:0.04, osc2Decay2:0, osc2Sustain2:0, osc2Release:0.8,
+    osc3Attack:0.005, osc3Decay:1.4,  osc3Sustain:0.02, osc3Decay2:0, osc3Sustain2:0, osc3Release:1.0,
+    shimmerAmount:0,
+    reverbMix:0.20, reverbType:"hall", reverbDecay:1.0,
+    stereoWidth:0.4,
+    volume:0.75,
+  }),
+
+  // STRINGS & PAD
+  P("VOCAL PAD AAH",{
+    osc1Wave:"Vocal_Aah", osc1Mix:0.85, osc1Pan:-0.25,
+    osc2Wave:"Vocal_Aah", osc2Mix:0.75, osc2Detune:0.015, osc2Pan:0.25,
+    osc3Wave:"SoftSine",  osc3Mix:0.4,  osc3Pan:0.0,
+    osc1Attack:0.8,  osc1Decay:0.3, osc1Sustain:0.85, osc1Release:1.2,
+    osc2Attack:1.0,  osc2Decay:0.3, osc2Sustain:0.80, osc2Release:1.4,
+    osc3Attack:1.5,  osc3Decay:0.5, osc3Sustain:0.70, osc3Release:1.8,
+    osc1ChorusDepth:0.5, osc1ChorusRate:0.4,
+    osc2ChorusDepth:0.6, osc2ChorusRate:0.35,
+    shimmerAmount:0,
+    reverbMix:0.45, reverbType:"hall", reverbDecay:2.0,
+    stereoWidth:0.5,
+    filterCutoff:0.70, filterResonance:0.05,
+    volume:0.82,
+  }),
+
+  P("BRASS ENSEMBLE",{
+    osc1Wave:"Brass", osc1Mix:0.9,  osc1Pan:-0.3,
+    osc2Wave:"Brass", osc2Mix:0.85, osc2Detune:0.01, osc2Pan:0.3,
+    osc3Wave:"Saw",   osc3Mix:0.3,  osc3Pan:0.0,
+    osc1Attack:0.06, osc1Decay:0.15, osc1Sustain:0.88, osc1Release:0.25,
+    osc2Attack:0.08, osc2Decay:0.15, osc2Sustain:0.85, osc2Release:0.28,
+    osc3Attack:0.04, osc3Decay:0.2,  osc3Sustain:0.80, osc3Release:0.2,
+    osc1Drive:0.2, osc2Drive:0.15,
+    osc1FilterFreq:0.65,
+    reverbMix:0.2, reverbType:"hall", reverbDecay:1.2,
+    stereoWidth:0.35,
+    filterCutoff:0.80, filterResonance:0.08,
+    volume:0.87,
+  }),
+
+  P("GHOST VOICES",{
+    osc1Wave:"Vocal_Ooh", osc1Mix:0.7,  osc1Pan:-0.35,
+    osc2Wave:"Vocal_Aah", osc2Mix:0.6,  osc2Detune:0.02, osc2Pan:0.35,
+    osc3Wave:"Bell",      osc3Mix:0.3,  osc3Pan:0.0,
+    osc1Attack:1.5, osc1Decay:0.5, osc1Sustain:0.75, osc1Release:2.0,
+    osc2Attack:2.0, osc2Decay:0.5, osc2Sustain:0.70, osc2Release:2.5,
+    osc3Attack:0.5, osc3Decay:1.0, osc3Sustain:0.4,  osc3Release:3.0,
+    osc1ChorusDepth:0.7, osc1ChorusRate:0.25,
+    osc2ChorusDepth:0.8, osc2ChorusRate:0.2,
+    shimmerAmount:0,
+    reverbMix:0.55, reverbType:"hall", reverbDecay:2.0,
+    stereoWidth:0.6,
+    filterCutoff:0.60, filterResonance:0.05,
+    volume:0.75,
+  }),
+
+  // FX & AMBIENT
+  P("DIGITAL STORM",{
+    osc1Wave:"DigitalSaw", osc1Mix:0.8,  osc1Pan:-0.4,
+    osc2Wave:"PWM",        osc2Mix:0.7,  osc2Detune:0.025, osc2Pan:0.4,
+    osc3Wave:"DigitalSaw", osc3Mix:0.5,  osc3Detune:-0.018, osc3Pan:0.0,
+    osc1Attack:0.0,  osc1Decay:0.3, osc1Sustain:0.9,  osc1Release:0.4,
+    osc2Attack:0.02, osc2Decay:0.2, osc2Sustain:0.85, osc2Release:0.35,
+    osc3Attack:0.05, osc3Decay:0.4, osc3Sustain:0.80, osc3Release:0.5,
+    osc1Drive:0.6, osc2Drive:0.4, osc3Drive:0.3,
+    osc1FilterFreq:0.5, osc1FilterType:"highpass",
+    bitMix:0.3, bitDepth:8,
+    reverbMix:0.25, reverbType:"plate",
+    stereoWidth:0.7,
+    filterCutoff:0.65, filterResonance:0.2,
+    volume:0.80,
+  }),
+
+  P("BELL TOWER WT",{
+    osc1Wave:"Triangle", osc1Mix:0.70, osc1Pan:-0.20,
+    osc2Wave:"Triangle", osc2Mix:0.50, osc2Detune:0.033, osc2Pan:0.20,
+    osc3Wave:"SoftSine", osc3Mix:0.25, osc3Pan:0.0,
+    osc1Attack:0.001, osc1Hold:0, osc1Decay:0.8, osc1Sustain:0.0, osc1Decay2:0, osc1Sustain2:0, osc1Release:0.5,
+    osc2Attack:0.001, osc2Hold:0, osc2Decay:1.0, osc2Sustain:0.0, osc2Decay2:0, osc2Sustain2:0, osc2Release:0.6,
+    osc3Attack:0.005, osc3Hold:0, osc3Decay:1.2, osc3Sustain:0.0, osc3Decay2:0, osc3Sustain2:0, osc3Release:0.8,
+    attack:0.001, decay:0.8, sustain:0.0, release:0.5,
+    shimmerAmount:0,
+    reverbMix:0.25, reverbType:"hall", reverbDecay:1.2,
+    stereoWidth:0.35,
+    filterCutoff:0.90, filterResonance:0.0,
+    volume:0.68,
+  }),
+
+  P("SOFT DREAMSCAPE",{
+    osc1Wave:"SoftSine",  osc1Mix:0.75, osc1Pan:-0.2,
+    osc2Wave:"Vocal_Ooh", osc2Mix:0.6,  osc2Detune:0.01, osc2Pan:0.2,
+    osc3Wave:"Bell",      osc3Mix:0.35, osc3Pan:0.0,
+    osc1Attack:2.0, osc1Decay:1.0, osc1Sustain:0.8,  osc1Release:3.0,
+    osc2Attack:2.5, osc2Decay:1.0, osc2Sustain:0.75, osc2Release:3.5,
+    osc3Attack:1.0, osc3Decay:2.0, osc3Sustain:0.5,  osc3Release:4.0,
+    osc1ChorusDepth:0.6, osc1ChorusRate:0.3,
+    osc2ChorusDepth:0.5, osc2ChorusRate:0.25,
+    shimmerAmount:0,
+    reverbMix:0.65, reverbType:"hall", reverbDecay:2.0,
+    stereoWidth:0.55,
+    filterCutoff:0.55, filterResonance:0.0,
+    volume:0.72,
+  }),
+
+];
+
+// ─── PREMIUM flag: aggiunge p.premium=true ai preset premium ─────────────────
+const _PREMIUM_NAMES = new Set([
+  // LEAD
+  "MOOG LEAD","JUPITER LEAD","PROPHET LEAD","CS80 LEAD","SCREAMING LEAD",
+  "FUNKY LEAD","ARP ODYSSEY","KORG MS20","FLANGER LEAD","PORTAMENTO LEAD",
+  "DIRTY LEAD","AIRY LEAD","OBX LEAD","TECHNO LEAD","UNISON LEAD",
+  // PAD
+  "JUNO PAD","JUPITER PAD","CS80 PAD","SPACE PAD","CHOIR PAD","DARK PAD",
+  "CINEMATIC PAD","CRYSTAL PAD","EVOLVING PAD","VELVET PAD","GHOST PAD",
+  "NEBULA PAD","DIGITAL PAD","ANALOG PAD",
+  // BASS
+  "GROWL BASS","WOBBLE BASS","RUBBER BASS","SLAP BASS","PLUCK BASS","REESE BASS",
+  "METAL BASS","FRETLESS BASS",
+  // KEYS
+  "FARFISA","VOX ORGAN","JAZZ ORGAN","GOSPEL ORGAN","PERC ORGAN","PIPE ORGAN",
+  "DRAWBAR FULL","COMBO ORGAN","HAMMOND ROCK",
+  // STRINGS
+  "CELLO SECTION","CHAMBER STR","STRING MACHINE","DARK STRINGS","VIOLIN SOLO",
+  "SWEEP STRINGS","EPIC STRINGS","LUSH STRINGS",
+  // FX
+  "SPACESHIP","WORMHOLE","GLASS HARM","METAL HIT","NOISE SWEEP","GLITCH",
+  "SCI-FI PAD","THUNDER","LASER",
+  // VINTAGE
+  "JUNO 106","PROPHET-5","OB-6 LEAD","SYSTEM-100","PPG WAVE","FAIRLIGHT",
+  // COMPLEX / EVOLVING
+  "LFO WOBBLE","PAD + LEAD","RETRO SYNC","VOID PAD","NEBULA","FROZEN TIME",
+  "DEEP WOBBLE","WARP LEAD","CRYSTAL LEAD","GAMEBOY","TAPE NOISE","SPACE DRONE",
+  "PULSE CITY","ALIEN METAL","DALEK VOICE",
+  // ABSYNTH
+  "ABSYNTH PAD","MORPHING CLOUD","DIGITAL RAIN",
+  // BELLS
+  "BELL TOWER",
+  // PIANO
+  "UPRIGHT PIANO",
+]);
+FACTORY.forEach(p => { if (_PREMIUM_NAMES.has(p.name)) p.premium = true; });
+export const FACTORY_PREMIUM = FACTORY.filter(p => p.premium === true);
+
+// ─── Named user presets (nome libero, rinomina, cancella) ──────────────────────
+const NAMED_KEY = "nova_user_named_presets";
+let _namedPresets = null;
+
+function _getNamed() {
+  if (_namedPresets) return _namedPresets;
+  try { const r = localStorage.getItem(NAMED_KEY); _namedPresets = r ? JSON.parse(r) : []; }
+  catch(e) { _namedPresets = []; }
+  return _namedPresets;
+}
+function _persistNamed() {
+  try { localStorage.setItem(NAMED_KEY, JSON.stringify(_namedPresets)); } catch(e) {}
+}
+export function getUserNamedPresets() { return [..._getNamed()]; }
+export function saveUserNamedPreset(name, state) {
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const p = { id, name: (name || "").trim() || "MY PRESET", state: merge(DEFAULTS, state) };
+  _getNamed().push(p);
+  _persistNamed();
+  return p;
+}
+export function renameUserNamedPreset(id, newName) {
+  const arr = _getNamed();
+  const p = arr.find(x => x.id === id);
+  if (!p) return;
+  p.name = (newName || "").trim() || p.name;
+  _persistNamed();
+}
+export function deleteUserNamedPreset(id) {
+  _namedPresets = _getNamed().filter(x => x.id !== id);
+  _persistNamed();
+}
+
+// ─── User slots (numerici, retrocompat) ────────────────────────────────────────
+const _userSlots = new Array(8).fill(null);
+
+export function saveUserSlot(index, state) {
+  _userSlots[index] = merge(DEFAULTS, state);
+  try { localStorage.setItem(`nova_slot_${index}`, JSON.stringify(_userSlots[index])); } catch(e) {}
+}
+export function loadUserSlot(index) {
+  if (_userSlots[index]) return _userSlots[index];
+  try { const r = localStorage.getItem(`nova_slot_${index}`); if (r) { _userSlots[index]=JSON.parse(r); return _userSlots[index]; } } catch(e) {}
+  return null;
+}
+export function hasUserSlot(index) { return loadUserSlot(index) !== null; }
+export function getAllUserSlots() { return _userSlots.map((_,i) => loadUserSlot(i)); }
+
+export function merge(a, b) { return { ...a, ...(b||{}) }; }
+export function knobToDb(v) { return ((v??0.5)-0.5)*24; }
+export function waveType(name) { return WAVE_TYPES[name] ?? "sawtooth"; }
+
+const SynthPresets = {
+  WAVE_TYPES,FREQ,REF_FREQ,KEY_MAP,DEFAULTS,FACTORY,
+  merge,knobToDb,waveType,saveUserSlot,loadUserSlot,hasUserSlot,getAllUserSlots,
+  getUserNamedPresets,saveUserNamedPreset,renameUserNamedPreset,deleteUserNamedPreset,
+};
+export default SynthPresets;

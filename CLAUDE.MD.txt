@@ -1,0 +1,3 @@
+# NOVA Synth — Istruzioni per Claude Code
+Prima di qualsiasi modifica, leggi per intero NOVA_SYNTH_TECH_REFERENCE.md.
+È il riferimento architettonico definitivo del progetto.

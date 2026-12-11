@@ -1,0 +1,18 @@
+Implementa un envelope multi-stage (6 punti invece dei 4 attuali ADSR) in SynthEngine.js e SynthPanel.jsx.
+
+STRUTTURA RICHIESTA:
+Estendi l'attuale envelope ADSR (Attack-Decay-Sustain-Release) aggiungendo 2 stadi:
+- HOLD: tempo (0-1s) di sostegno al picco massimo dopo l'Attack, prima del Decay
+- DECAY2: dopo aver raggiunto il livello Sustain, scende lentamente (tempo configurabile 0-5s) verso un secondo livello SUSTAIN2 (0-1). Questo crea un timbro che "evolve" durante note lunghe. Se DECAY2=0, il comportamento è identico all'ADSR attuale (compatibilità con preset esistenti).
+
+Sequenza finale: Attack -> Hold -> Decay -> Sustain -> Decay2 -> Sustain2, poi Release al noteOff (parte dal livello corrente, non sempre da Sustain).
+
+REQUISITI:
+1) Implementa con scheduling di rampe Web Audio standard (linearRampToValueAtTime / setTargetAtTime) - NIENTE AudioWorkletNode, deve restare leggero.
+2) Valori di default per HOLD=0 e DECAY2=0 cosi i preset esistenti suonano esattamente come prima senza modifiche.
+3) Applica l'envelope a tutti gli oscillatori (OSC1, OSC2, OSC3) in modo uniforme, non serve differenziarlo per oscillatore.
+4) Aggiungi controlli UI in SynthPanel.jsx per HOLD, DECAY2, SUSTAIN2 vicino ai controlli ADSR esistenti, stesso stile grafico (knob/lever) dei controlli ATK/DEC/SUS/REL.
+5) Non toccare altri pannelli (Recorder, Sequencer, Drum).
+6) Mantieni la modifica leggera - se l'implementazione completa risulta troppo rischiosa per la stabilita, implementa solo HOLD e DECAY2 (senza SUSTAIN2 separato, decay2 scende a 0).
+
+Leggi prima SynthEngine.js (in particolare la funzione mkEnv) e SynthPanel.jsx (componenti ADSRLever e ADSRCurve) prima di modificare.

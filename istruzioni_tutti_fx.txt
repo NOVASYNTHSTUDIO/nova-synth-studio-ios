@@ -1,0 +1,373 @@
+Fai modifiche a DUE file: src/engine/SynthEffects.js e src/panels/SynthPanel.jsx.
+Non toccare nient'altro. Aggiungi solo, non rimuovere nulla.
+
+════════════════════════════════════════════════════════════
+MODIFICA 1 — src/engine/SynthEffects.js
+════════════════════════════════════════════════════════════
+
+── PARTE A: nel costruttore _buildChain() ──
+Trova questa riga:
+    this._built = true;
+
+Subito PRIMA di quella riga aggiungi tutto il blocco seguente:
+
+    // ── Wavefolder ────────────────────────────────────────────────────────────
+    // Piega la forma d'onda su se stessa usando un WaveShaper con curva a V.
+    // Aggiunge armonici in modo organico, diverso dalla distorsione classica.
+    this.wfSend   = A.createGain();       this.wfSend.gain.value  = 0;
+    this.wfWet    = A.createGain();       this.wfWet.gain.value   = 0;
+    this.wfInGain = A.createGain();       this.wfInGain.gain.value = 1;
+    this.wfNode   = A.createWaveShaper(); this.wfNode.oversample  = "4x";
+    this._setWavefoldCurve(0.5);
+    this.preFX.connect(this.wfSend);
+    this.wfSend.connect(this.wfInGain);
+    this.wfInGain.connect(this.wfNode);
+    this.wfNode.connect(this.wfWet);
+    this.wfWet.connect(this.masterGain);
+
+    // ── Granular Freeze ───────────────────────────────────────────────────────
+    // Congela il segnale in 4 loop di delay sfasati che si sovrappongono.
+    // Crea texture infinite e pad eterei stile Absynth.
+    this.granSend  = A.createGain();  this.granSend.gain.value  = 0;
+    this.granWet   = A.createGain();  this.granWet.gain.value   = 0;
+    this._granLoops = [];
+    const granTimes = [0.08, 0.13, 0.19, 0.27]; // 4 loop sfasati
+    for (let i = 0; i < 4; i++) {
+      const d  = A.createDelay(2.0);  d.delayTime.value = granTimes[i];
+      const fb = A.createGain();      fb.gain.value     = 0.85;
+      const g  = A.createGain();      g.gain.value      = 0.25;
+      const lp = A.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 6000;
+      this.granSend.connect(d);
+      d.connect(lp); lp.connect(fb); fb.connect(d); // loop feedback
+      d.connect(g);  g.connect(this.granWet);
+      this._granLoops.push({ d, fb, g, lp });
+    }
+    this.preFX.connect(this.granSend);
+    this.granWet.connect(this.masterGain);
+
+    // ── Comb Filter ───────────────────────────────────────────────────────────
+    // Delay brevissimo con feedback → risonanza tubolare / corda pizzicata.
+    // Parametri: freq (nota fondamentale) + feedback (0-0.98).
+    this.combSend  = A.createGain();       this.combSend.gain.value  = 0;
+    this.combWet   = A.createGain();       this.combWet.gain.value   = 0;
+    this.combDelay = A.createDelay(0.05);  this.combDelay.delayTime.value = 1/220;
+    this.combFB    = A.createGain();       this.combFB.gain.value    = 0.7;
+    this.combDelay.connect(this.combFB);
+    this.combFB.connect(this.combDelay);
+    this.preFX.connect(this.combSend);
+    this.combSend.connect(this.combDelay);
+    this.combDelay.connect(this.combWet);
+    this.combWet.connect(this.masterGain);
+
+    // ── Pitch Shifter (±12 semitoni via dual delay + crossfade) ──────────────
+    // Due buffer in lettura sfasata di 180° con crossfade triangolare.
+    // Non perfetto come i DSP hardware ma funzionale per effetti creativi.
+    this.pitchSend  = A.createGain();      this.pitchSend.gain.value  = 0;
+    this.pitchWet   = A.createGain();      this.pitchWet.gain.value   = 0;
+    this.pitchDly1  = A.createDelay(0.5);  this.pitchDly1.delayTime.value = 0.1;
+    this.pitchDly2  = A.createDelay(0.5);  this.pitchDly2.delayTime.value = 0.1;
+    this.pitchGain1 = A.createGain();      this.pitchGain1.gain.value = 0.5;
+    this.pitchGain2 = A.createGain();      this.pitchGain2.gain.value = 0.5;
+    this.preFX.connect(this.pitchSend);
+    this.pitchSend.connect(this.pitchDly1);
+    this.pitchSend.connect(this.pitchDly2);
+    this.pitchDly1.connect(this.pitchGain1);
+    this.pitchDly2.connect(this.pitchGain2);
+    this.pitchGain1.connect(this.pitchWet);
+    this.pitchGain2.connect(this.pitchWet);
+    this.pitchWet.connect(this.masterGain);
+    this._pitchShift = 0; // semitoni correnti
+    this._pitchPhase = 0; // fase interna per l'animazione
+    this._pitchTimer = null;
+
+    // ── Bit Crusher ───────────────────────────────────────────────────────────
+    // Riduce bit depth e sample rate via WaveShaper + decimazione.
+    // Texture lo-fi, robotiche, digitali degradate.
+    this.bitSend  = A.createGain();       this.bitSend.gain.value  = 0;
+    this.bitWet   = A.createGain();       this.bitWet.gain.value   = 0;
+    this.bitNode  = A.createWaveShaper(); this.bitNode.oversample  = "none";
+    this._setBitCrushCurve(8); // default 8 bit
+    this.preFX.connect(this.bitSend);
+    this.bitSend.connect(this.bitNode);
+    this.bitNode.connect(this.bitWet);
+    this.bitWet.connect(this.masterGain);
+
+    // ── Auto-Pan ──────────────────────────────────────────────────────────────
+    // LFO sinusoidale sul pan stereo. Crea rotazione del suono nello spazio.
+    // Parametri: rate (Hz) + depth (0-1).
+    this.autoPanNode  = A.createStereoPanner(); this.autoPanNode.pan.value = 0;
+    this.autoPanSend  = A.createGain();         this.autoPanSend.gain.value = 0;
+    this.autoPanWet   = A.createGain();         this.autoPanWet.gain.value  = 0;
+    this.autoPanLFO   = A.createOscillator();   this.autoPanLFO.frequency.value = 1;
+    this.autoPanDepth = A.createGain();         this.autoPanDepth.gain.value    = 0;
+    this.autoPanLFO.connect(this.autoPanDepth);
+    this.autoPanDepth.connect(this.autoPanNode.pan);
+    this.autoPanLFO.start();
+    this.preFX.connect(this.autoPanSend);
+    this.autoPanSend.connect(this.autoPanNode);
+    this.autoPanNode.connect(this.autoPanWet);
+    this.autoPanWet.connect(this.masterGain);
+
+    // ── Formant Filter (5 vocali A/E/I/O/U) ──────────────────────────────────
+    // Tre bandpass in parallelo accordati sulle formanti vocali.
+    // Crea suoni parlanti e organici stile vocoder semplificato.
+    this.formantSend = A.createGain(); this.formantSend.gain.value = 0;
+    this.formantWet  = A.createGain(); this.formantWet.gain.value  = 0;
+    // 3 bandpass per le prime 3 formanti (F1, F2, F3)
+    this._formants = [];
+    for (let i = 0; i < 3; i++) {
+      const bp = A.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.value = [800, 1200, 2500][i]; // default vocale "A"
+      bp.Q.value = 8;
+      const g = A.createGain(); g.gain.value = [1, 0.7, 0.4][i];
+      this.formantSend.connect(bp);
+      bp.connect(g);
+      g.connect(this.formantWet);
+      this._formants.push({ bp, g });
+    }
+    this.preFX.connect(this.formantSend);
+    this.formantWet.connect(this.masterGain);
+
+── PARTE B: aggiungi i metodi helper per Wavefolder e BitCrusher ──
+Trova questa riga (metodo esistente):
+  _setDistCurve(drive) {
+
+Subito PRIMA di quella riga aggiungi:
+
+  _setWavefoldCurve(amount) {
+    // amount: 0 = lineare | 1 = fold massimo (molte pieghe)
+    const n = 1024;
+    const curve = new Float32Array(n);
+    const folds = 1 + amount * 5; // da 1 a 6 pieghe
+    for (let i = 0; i < n; i++) {
+      let x = (i * 2) / n - 1;
+      x = x * folds;
+      // triangolo ripetuto: piega il segnale
+      x = x - 2 * Math.floor((x + 1) / 2);
+      curve[i] = Math.abs(x) * 2 - 1;
+    }
+    this.wfNode.curve = curve;
+  }
+
+  _setBitCrushCurve(bits) {
+    // bits: 1-16, valori bassi = più degradazione
+    const n = 1024;
+    const curve = new Float32Array(n);
+    const steps = Math.pow(2, Math.max(1, Math.min(16, bits)));
+    for (let i = 0; i < n; i++) {
+      const x = (i * 2) / n - 1;
+      curve[i] = Math.round(x * steps) / steps;
+    }
+    this.bitNode.curve = curve;
+  }
+
+  _startPitchShifter(semitones) {
+    // Anima i delay time per creare pitch shift via variazione continua
+    if (this._pitchTimer) { clearInterval(this._pitchTimer); this._pitchTimer = null; }
+    if (semitones === 0) {
+      this.pitchDly1.delayTime.value = 0.1;
+      this.pitchDly2.delayTime.value = 0.1;
+      return;
+    }
+    const ratio  = Math.pow(2, semitones / 12);
+    const bufLen = 0.2; // finestra 200ms
+    const speed  = (ratio - 1); // velocità scorrimento relativa
+    let phase = 0;
+    this._pitchTimer = setInterval(() => {
+      phase = (phase + 0.016 * Math.abs(speed)) % 1;
+      const phase2 = (phase + 0.5) % 1;
+      const w1 = phase  < 0.5 ? phase  * 2 : 2 - phase  * 2; // triangolo
+      const w2 = phase2 < 0.5 ? phase2 * 2 : 2 - phase2 * 2;
+      const t1 = bufLen * phase;
+      const t2 = bufLen * phase2;
+      this.pitchDly1.delayTime.value = Math.max(0.001, t1);
+      this.pitchDly2.delayTime.value = Math.max(0.001, t2);
+      this.pitchGain1.gain.value = w1 * 0.5;
+      this.pitchGain2.gain.value = w2 * 0.5;
+    }, 16);
+  }
+
+── PARTE C: in applyState(), aggiungi i blocchi per i nuovi FX ──
+Trova questa riga:
+    // ── Stereo Widener ────────────────────────────────────────────────────────
+
+Subito PRIMA di quella riga aggiungi:
+
+    // ── Wavefolder ────────────────────────────────────────────────────────────
+    const wfMix = Math.max(0, Math.min(1, state.wavefoldMix ?? 0));
+    const wfAmt = Math.max(0, Math.min(1, state.wavefoldAmount ?? 0.5));
+    ramp(this.wfSend.gain, wfMix);
+    ramp(this.wfWet.gain,  wfMix);
+    ramp(this.wfInGain.gain, 1 + wfAmt * 3);
+    this._setWavefoldCurve(wfAmt);
+
+    // ── Granular Freeze ───────────────────────────────────────────────────────
+    const granMix = Math.max(0, Math.min(1, state.granularMix ?? 0));
+    const granFB  = Math.max(0, Math.min(0.97, state.granularFreeze ?? 0.85));
+    ramp(this.granSend.gain, granMix);
+    ramp(this.granWet.gain,  granMix * 0.6);
+    this._granLoops.forEach(l => ramp(l.fb.gain, granFB));
+
+    // ── Comb Filter ───────────────────────────────────────────────────────────
+    const combMixV = Math.max(0, Math.min(1, state.combMix ?? 0));
+    const combFreq = Math.max(20, Math.min(2000, state.combFreq ?? 220));
+    const combFBV  = Math.max(0, Math.min(0.98, state.combFeedback ?? 0.7));
+    ramp(this.combSend.gain, combMixV);
+    ramp(this.combWet.gain,  combMixV);
+    this.combDelay.delayTime.setTargetAtTime(1 / combFreq, now, 0.02);
+    ramp(this.combFB.gain, combFBV);
+
+    // ── Pitch Shifter ─────────────────────────────────────────────────────────
+    const pitchMix = Math.max(0, Math.min(1, state.pitchMix ?? 0));
+    const pitchSt  = Math.round(state.pitchShift ?? 0); // semitoni interi
+    ramp(this.pitchSend.gain, pitchMix);
+    ramp(this.pitchWet.gain,  pitchMix);
+    if (pitchSt !== this._pitchShift) {
+      this._pitchShift = pitchSt;
+      this._startPitchShifter(pitchSt);
+    }
+
+    // ── Bit Crusher ───────────────────────────────────────────────────────────
+    const bitMixV = Math.max(0, Math.min(1, state.bitMix ?? 0));
+    const bitDepth = Math.max(1, Math.min(16, Math.round(state.bitDepth ?? 8)));
+    ramp(this.bitSend.gain, bitMixV);
+    ramp(this.bitWet.gain,  bitMixV);
+    this._setBitCrushCurve(bitDepth);
+
+    // ── Auto-Pan ──────────────────────────────────────────────────────────────
+    const apMix   = Math.max(0, Math.min(1, state.autoPanMix ?? 0));
+    const apRate  = Math.max(0.01, Math.min(20, state.autoPanRate ?? 1));
+    const apDepth = Math.max(0, Math.min(1, state.autoPanDepth ?? 0.8));
+    ramp(this.autoPanSend.gain,  apMix);
+    ramp(this.autoPanWet.gain,   apMix);
+    this.autoPanLFO.frequency.setTargetAtTime(apRate, now, 0.05);
+    ramp(this.autoPanDepth.gain, apDepth);
+
+    // ── Formant Filter ────────────────────────────────────────────────────────
+    // Vocali: A=0, E=1, I=2, O=3, U=4
+    const fmMix   = Math.max(0, Math.min(1, state.formantMix ?? 0));
+    const fmVowel = Math.round(state.formantVowel ?? 0);
+    ramp(this.formantSend.gain, fmMix);
+    ramp(this.formantWet.gain,  fmMix * 0.8);
+    // Frequenze F1/F2/F3 per ogni vocale [A, E, I, O, U]
+    const formantTable = [
+      [800,  1200, 2500], // A
+      [400,  2300, 2700], // E
+      [300,  2700, 3200], // I
+      [500,   700, 2500], // O
+      [300,   800, 2300], // U
+    ];
+    const freqs = formantTable[Math.min(4, fmVowel)] ?? formantTable[0];
+    this._formants.forEach((f, i) => {
+      f.bp.frequency.setTargetAtTime(freqs[i], now, 0.05);
+    });
+
+── PARTE D: aggiorna destroy() ──
+Trova questa riga:
+    const toStop = [this.chorusLFO, this.leslieTremLFO, this.leslieVibLFO, this.flangerLFO, this.ringCarrier];
+
+Sostituiscila con:
+    const toStop = [this.chorusLFO, this.leslieTremLFO, this.leslieVibLFO, this.flangerLFO, this.ringCarrier, this.autoPanLFO];
+    if (this._pitchTimer) clearInterval(this._pitchTimer);
+
+════════════════════════════════════════════════════════════
+MODIFICA 2 — src/panels/SynthPanel.jsx
+════════════════════════════════════════════════════════════
+
+── PARTE A: aggiungi icone ──
+Trova questa riga con le icone:
+    ringmod: <svg viewBox="0 0 24 24"
+
+Subito DOPO quella riga aggiungi:
+    wavefold: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round"><path d="M2 12 L6 4 L10 20 L14 4 L18 20 L22 12"/></svg>,
+    granular: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="7" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="12" cy="17" r="2"/><line x1="7" y1="12" x2="10" y2="9"/><line x1="14" y1="9" x2="17" y2="12"/><line x1="17" y1="12" x2="14" y2="15"/><line x1="10" y1="15" x2="7" y2="12"/></svg>,
+    comb: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round"><line x1="4" y1="20" x2="4" y2="8"/><line x1="8" y1="20" x2="8" y2="5"/><line x1="12" y1="20" x2="12" y2="8"/><line x1="16" y1="20" x2="16" y2="5"/><line x1="20" y1="20" x2="20" y2="8"/><line x1="2" y1="20" x2="22" y2="20"/></svg>,
+    pitch: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round"><path d="M12 20 L12 4"/><path d="M8 8 L12 4 L16 8"/><path d="M8 16 L12 20 L16 16"/></svg>,
+    bitcrush: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round"><polyline points="2,18 5,18 5,10 8,10 8,14 11,14 11,6 14,6 14,14 17,14 17,10 20,10 20,18 22,18"/></svg>,
+    autopan: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round"><path d="M5 12 C5 8 8 5 12 5 C16 5 19 8 19 12"/><path d="M2 12 L5 9 L8 12"/><path d="M22 12 L19 15 L16 12"/></svg>,
+    formant: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round"><path d="M3 18 C3 18 5 6 7 12 C9 18 11 6 12 12 C13 18 15 6 17 12 C19 18 21 10 21 10"/></svg>,
+
+── PARTE B: aggiungi le sezioni UI ──
+Trova questa riga:
+          {/* ── RING MODULATOR ── */}
+
+Subito PRIMA di quella riga aggiungi tutte le sezioni seguenti:
+
+          {/* ── WAVEFOLDER ── */}
+          <Section icon="wavefold" title="WAVEFOLDER" accent="#AACC00" defaultOpen={false}>
+            <div style={{ display:"flex", gap:12, justifyContent:"center", padding:"8px 0" }}>
+              <Knob label="MIX" value={s.wavefoldMix ?? 0} min={0} max={1}
+                onChange={p("wavefoldMix")} sz={52} color="#AACC00"/>
+              <Knob label="FOLD" value={s.wavefoldAmount ?? 0.5} min={0} max={1}
+                onChange={p("wavefoldAmount")} sz={52} color="#AACC00"/>
+            </div>
+          </Section>
+
+          {/* ── GRANULAR FREEZE ── */}
+          <Section icon="granular" title="GRANULAR FREEZE" accent="#CC00AA" defaultOpen={false}>
+            <div style={{ display:"flex", gap:12, justifyContent:"center", padding:"8px 0" }}>
+              <Knob label="MIX" value={s.granularMix ?? 0} min={0} max={1}
+                onChange={p("granularMix")} sz={52} color="#CC00AA"/>
+              <Knob label="FREEZE" value={s.granularFreeze ?? 0.85} min={0} max={0.97}
+                onChange={p("granularFreeze")} sz={52} color="#CC00AA"/>
+            </div>
+          </Section>
+
+          {/* ── COMB FILTER ── */}
+          <Section icon="comb" title="COMB FILTER" accent="#00CC88" defaultOpen={false}>
+            <div style={{ display:"flex", gap:12, justifyContent:"center", padding:"8px 0" }}>
+              <Knob label="MIX" value={s.combMix ?? 0} min={0} max={1}
+                onChange={p("combMix")} sz={52} color="#00CC88"/>
+              <Knob label="FREQ" value={s.combFreq ?? 220} min={20} max={2000}
+                onChange={p("combFreq")} sz={52} color="#00CC88"/>
+              <Knob label="RESON" value={s.combFeedback ?? 0.7} min={0} max={0.98}
+                onChange={p("combFeedback")} sz={52} color="#00CC88"/>
+            </div>
+          </Section>
+
+          {/* ── PITCH SHIFTER ── */}
+          <Section icon="pitch" title="PITCH SHIFTER" accent="#FF4400" defaultOpen={false}>
+            <div style={{ display:"flex", gap:12, justifyContent:"center", padding:"8px 0" }}>
+              <Knob label="MIX" value={s.pitchMix ?? 0} min={0} max={1}
+                onChange={p("pitchMix")} sz={52} color="#FF4400"/>
+              <Knob label="SEMI" value={s.pitchShift ?? 0} min={-12} max={12}
+                onChange={p("pitchShift")} sz={52} color="#FF4400"/>
+            </div>
+          </Section>
+
+          {/* ── BIT CRUSHER ── */}
+          <Section icon="bitcrush" title="BIT CRUSHER" accent="#888800" defaultOpen={false}>
+            <div style={{ display:"flex", gap:12, justifyContent:"center", padding:"8px 0" }}>
+              <Knob label="MIX" value={s.bitMix ?? 0} min={0} max={1}
+                onChange={p("bitMix")} sz={52} color="#888800"/>
+              <Knob label="BITS" value={s.bitDepth ?? 8} min={1} max={16}
+                onChange={p("bitDepth")} sz={52} color="#888800"/>
+            </div>
+          </Section>
+
+          {/* ── AUTO-PAN ── */}
+          <Section icon="autopan" title="AUTO-PAN" accent="#0088FF" defaultOpen={false}>
+            <div style={{ display:"flex", gap:12, justifyContent:"center", padding:"8px 0" }}>
+              <Knob label="MIX" value={s.autoPanMix ?? 0} min={0} max={1}
+                onChange={p("autoPanMix")} sz={52} color="#0088FF"/>
+              <Knob label="RATE" value={s.autoPanRate ?? 1} min={0.01} max={20}
+                onChange={p("autoPanRate")} sz={52} color="#0088FF"/>
+              <Knob label="DEPTH" value={s.autoPanDepth ?? 0.8} min={0} max={1}
+                onChange={p("autoPanDepth")} sz={52} color="#0088FF"/>
+            </div>
+          </Section>
+
+          {/* ── FORMANT FILTER ── */}
+          <Section icon="formant" title="FORMANT FILTER" accent="#FF0066" defaultOpen={false}>
+            <div style={{ display:"flex", gap:12, justifyContent:"center", padding:"8px 0" }}>
+              <Knob label="MIX" value={s.formantMix ?? 0} min={0} max={1}
+                onChange={p("formantMix")} sz={52} color="#FF0066"/>
+              <Knob label="VOWEL" value={s.formantVowel ?? 0} min={0} max={4}
+                onChange={p("formantVowel")} sz={52} color="#FF0066"/>
+            </div>
+          </Section>
+
+════════════════════════════════════════════════════════════
+Salva entrambi i file. Non toccare nient'altro.
+════════════════════════════════════════════════════════════

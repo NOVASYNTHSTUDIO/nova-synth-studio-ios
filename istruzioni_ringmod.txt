@@ -1,0 +1,72 @@
+Fai DUE modifiche. Non toccare nient'altro.
+
+════════════════════════════════════════
+MODIFICA 1 — src/engine/SynthEffects.js
+════════════════════════════════════════
+
+PARTE A) Nel costruttore _buildChain(), trova questa riga:
+    this._built = true;
+
+Subito PRIMA di quella riga aggiungi:
+
+    // ── Ring Modulator ────────────────────────────────────────────────────────
+    // Moltiplica il segnale per un oscillatore sinusoidale (carrier).
+    // Produce suoni metallici, campane, dissonanze aliene.
+    // Parametri: ringFreq (1-2000 Hz) + ringMix (0-1)
+    this.ringSend    = A.createGain();        this.ringSend.gain.value    = 0;
+    this.ringWet     = A.createGain();        this.ringWet.gain.value     = 0;
+    this.ringCarrier = A.createOscillator();  this.ringCarrier.frequency.value = 440;
+    this.ringCarrier.type = "sine";
+    this.ringMod     = A.createGain();        this.ringMod.gain.value     = 0;
+    // Il carrier modula il gain del ringSend → effetto moltiplicazione
+    this.ringCarrier.connect(this.ringMod);
+    this.ringMod.connect(this.ringSend.gain);
+    this.ringCarrier.start();
+    this.preFX.connect(this.ringSend);
+    this.ringSend.connect(this.ringWet);
+    this.ringWet.connect(this.masterGain);
+
+PARTE B) Nel metodo applyState(), trova questa riga:
+    // ── Stereo Widener ────────────────────────────────────────────────────────
+
+Subito PRIMA di quella riga aggiungi:
+
+    // ── Ring Modulator ────────────────────────────────────────────────────────
+    const rmMix  = Math.max(0, Math.min(1, state.ringMix ?? 0));
+    const rmFreq = Math.max(1, Math.min(2000, state.ringFreq ?? 440));
+    ramp(this.ringSend.gain, rmMix);
+    ramp(this.ringWet.gain,  rmMix);
+    ramp(this.ringMod.gain,  rmMix);
+    this.ringCarrier.frequency.setTargetAtTime(rmFreq, now, 0.02);
+
+PARTE C) Nel metodo destroy(), trova questa riga:
+    const toStop = [this.chorusLFO, this.leslieTremLFO, this.leslieVibLFO, this.flangerLFO];
+
+Sostituiscila con:
+    const toStop = [this.chorusLFO, this.leslieTremLFO, this.leslieVibLFO, this.flangerLFO, this.ringCarrier];
+
+════════════════════════════════════════
+MODIFICA 2 — src/panels/SynthPanel.jsx
+════════════════════════════════════════
+
+PARTE A) Trova la riga con le icone che contiene "shimmer:" e subito DOPO aggiungi:
+    ringmod: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2 C17 2 22 6.5 22 12 C22 17.5 17 22 12 22"/><path d="M12 2 C7 2 2 6.5 2 12 C2 17.5 7 22 12 22"/><line x1="2" y1="12" x2="22" y2="12"/></svg>,
+
+PARTE B) Trova questa riga:
+          {/* ── STEREO WIDENER ── */}
+
+Subito PRIMA di quella riga aggiungi:
+
+          {/* ── RING MODULATOR ── */}
+          <Section icon="ringmod" title="RING MODULATOR" accent="#FF8800" defaultOpen={false}>
+            <div style={{ display:"flex", gap:12, justifyContent:"center", padding:"8px 0" }}>
+              <Knob label="MIX" value={s.ringMix ?? 0} min={0} max={1}
+                onChange={p("ringMix")} sz={52} color="#FF8800"/>
+              <Knob label="FREQ" value={s.ringFreq ?? 440} min={1} max={2000}
+                onChange={p("ringFreq")} sz={52} color="#FF8800"/>
+            </div>
+          </Section>
+
+════════════════════════════════════════
+Salva entrambi i file. Non toccare nient'altro.
+════════════════════════════════════════

@@ -1,0 +1,22 @@
+Implementa un sistema di registrazione sincronizzata a 2 tracce in RecorderPanel.jsx e MultiTrackRecorder.js:
+
+1) NUOVO PULSANTE "REC ALL": avvia simultaneamente, con lo stesso timestamp di partenza:
+- la registrazione MASTER (audio output del motore: drum+synth+sequencer/song)
+- la registrazione VOCE (microfono)
+Un solo STOP ferma entrambe insieme.
+
+2) Dopo lo stop, mostrare 2 tracce separate con stesso startOffset:
+- Traccia "STRUMENTI" (master) con slider VOL e PAN
+- Traccia "VOCE" con slider VOL e PAN
+Ogni traccia ha play indipendente per ascolto/preview.
+
+3) EXPORT con 3 opzioni selezionabili (radio o dropdown):
+- "Solo Strumenti"
+- "Solo Voce"
+- "Mix (Strumenti + Voce)" - applica i VOL/PAN impostati al punto 2 durante il mixdown offline con OfflineAudioContext
+
+4) Mantenere compatibilità con il flusso esistente: REC MASTER e REC VOICE separati devono continuare a funzionare come ora per chi vuole registrare in momenti diversi. "REC ALL" è un'opzione aggiuntiva, non sostitutiva.
+
+5) Aggiungere una nota visibile: "Usa le cuffie per evitare che il microfono catturi l'audio degli strumenti."
+
+Leggi RecorderPanel.jsx e MultiTrackRecorder.js prima di modificare. Non toccare altri pannelli.

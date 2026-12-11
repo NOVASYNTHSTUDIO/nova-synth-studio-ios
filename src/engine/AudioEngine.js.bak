@@ -1,0 +1,296 @@
+/**
+ * NOVA — AudioEngine.js  v2.3
+ * FIX punto 5: chain FX separata per drum e synth
+ *
+ * PRIMA:  DrumEngine → stessa SynthEffects del synth → master
+ * DOPO:   SynthEngine → SynthEffects (synth) ─┐
+ *         DrumEngine  → DrumFX (drum) ─────────┴→ analyser → destination
+ *
+ * Il cambio preset synth non tocca più la batteria.
+ * I drum hanno parametri FX propri: drumReverb, drumDelay, drumMasterVol.
+ */
+import { SynthEngine  } from "./SynthEngine.js";
+import { SynthEffects } from "./SynthEffects.js";
+import { LeslieEngine } from "./LeslieEngine.js";
+ 
+export class AudioEngine {
+  constructor() {
+    this._ctx     = null;
+    this._synth   = null;
+    this._fx      = null;      // FX chain synth
+    this._drumFx  = null;      // FX chain drum (separata)
+    this._leslie  = null;
+    this._analyser = null;
+    this._ready   = false;
+
+    // Per-track mixer (4 tracce melodiche)
+    this._trackSynths = [];
+    this._trackGain   = [];
+    this._trackPan    = [];
+  }
+ 
+  init() {
+    if (this._ready) return;
+    try {
+      this._ctx = new (window.AudioContext || window.webkitAudioContext)();
+ 
+      // ── AnalyserNode per waveform ───────────────────────────────────────
+      this._analyser = this._ctx.createAnalyser();
+      this._analyser.fftSize = 1024;
+      this._analyser.smoothingTimeConstant = 0.7;
+ 
+      // ── Leslie → analyser → destination ────────────────────────────────
+      this._leslie = new LeslieEngine(this._ctx);
+      this._leslie.outputNode.connect(this._analyser);
+      this._analyser.connect(this._ctx.destination);
+      this._ctx.resume();   // sblocca il contesto se partito suspended (policy autoplay)
+
+      // ── FX SYNTH → Leslie ───────────────────────────────────────────────
+      // Questa chain riceve SOLO il synth e viene aggiornata dai preset
+      this._fx = new SynthEffects(this._ctx, this._leslie.inputNode);
+ 
+      // ── FX DRUM — chain semplice e indipendente ─────────────────────────
+      // I drum hanno: masterGain + reverb leggero fisso
+      // NON viene mai toccata da loadPreset/applyState del synth
+      this._drumFx = this._buildDrumFx(this._ctx, this._leslie.inputNode);
+ 
+      // ── SynthEngine → FX synth ──────────────────────────────────────────
+      this._synth = new SynthEngine(this._ctx, this._fx.inputNode);
+ 
+      // LFO filter
+      this._synth.getLFOFilterNode().connect(this._fx.filterNode.frequency);
+ 
+      // ── Vibrato Leslie → detuner oscillatori ────────────────────────────
+      this._synth.leslieVibratoGain = this._leslie.vibratoDepthGain;
+
+      // ── 4 tracce melodiche: GainNode + StereoPannerNode + SynthEngine ────
+      // Routing: SynthEngine[t] → trackGain[t] → trackPan[t] → FX.inputNode
+      this._trackGain   = [];
+      this._trackPan    = [];
+      this._trackSynths = [];
+      for (let i = 0; i < 4; i++) {
+        const gain = this._ctx.createGain();
+        gain.gain.value = 1.0;
+        const pan = this._ctx.createStereoPanner();
+        pan.pan.value = 0;
+        gain.connect(pan);
+        pan.connect(this._fx.inputNode);
+        const synth = new SynthEngine(this._ctx, gain);
+        synth.leslieVibratoGain = this._leslie.vibratoDepthGain;
+        this._trackGain.push(gain);
+        this._trackPan.push(pan);
+        this._trackSynths.push(synth);
+      }
+
+      this._ready = true;
+    } catch(e) {
+      console.error("[AudioEngine] init failed:", e);
+    }
+  }
+ 
+  // ── Chain FX semplice per i drum ──────────────────────────────────────────
+  // Separata dalla chain synth: preset synth non la tocca mai
+  _buildDrumFx(ctx, destination) {
+    // Master volume drum
+    const masterGain = ctx.createGain();
+    masterGain.gain.value = 0.85;
+ 
+    // Reverb leggero fisso per i drum (plate semplice)
+    const reverbSend = ctx.createGain(); reverbSend.gain.value = 0.18;
+    const reverbWet  = ctx.createGain(); reverbWet.gain.value  = 0.18;
+    const preDly     = ctx.createDelay(0.5); preDly.delayTime.value = 0.01;
+    const combTimes  = [0.0297, 0.0371, 0.0411, 0.0437];
+    const combMix    = ctx.createGain(); combMix.gain.value = 0.25;
+    combTimes.forEach(t => {
+      const d  = ctx.createDelay(0.5); d.delayTime.value = t;
+      const fb = ctx.createGain(); fb.gain.value = 0.45; // decay breve per drum
+      d.connect(fb); fb.connect(d);
+      preDly.connect(d); d.connect(combMix);
+    });
+    const ap = ctx.createBiquadFilter(); ap.type = "allpass"; ap.frequency.value = 2400; ap.Q.value = 1;
+    combMix.connect(ap); ap.connect(reverbWet);
+ 
+    // Routing: masterGain → destination (dry) + reverb send
+    masterGain.connect(destination);
+    masterGain.connect(reverbSend);
+    reverbSend.connect(preDly);
+    reverbWet.connect(destination);
+ 
+    return {
+      inputNode: masterGain,   // DrumEngine si collega qui
+      masterGain,
+      reverbSend,
+      reverbWet,
+      // Metodo per aggiornare parametri drum FX dall'esterno
+      applyDrumState(state) {
+        const now = ctx.currentTime;
+        if (state.drumMasterVol !== undefined)
+          masterGain.gain.setTargetAtTime(state.drumMasterVol, now, 0.02);
+        if (state.drumReverb !== undefined) {
+          reverbSend.gain.setTargetAtTime(state.drumReverb * 0.35, now, 0.02);
+          reverbWet.gain.setTargetAtTime(state.drumReverb * 0.35, now, 0.02);
+        }
+      }
+    };
+  }
+ 
+  async wake() {
+    if (!this._ready) this.init();
+    if (this._ctx?.state === "suspended") await this._ctx.resume();
+  }
+ 
+  noteOn(midi, state, velocity = 0.8) {
+    this.wake();
+    const safeVelocity = (typeof velocity === 'number' && isFinite(velocity) && velocity > 0) ? velocity : 0.8;
+    this._synth?.noteOn(midi, state, safeVelocity);
+    // Filter envelope
+    const envAmt = state?.filterEnvAmount ?? 0;
+    if (envAmt > 0 && this._fx) {
+      const cutToHz = c => 80 * Math.pow(800, Math.max(0, Math.min(1, c)));
+      const base = state.filterCutoff ?? 1.0;
+      const baseHz = cutToHz(base);
+      const peakHz = cutToHz(Math.min(1, base + envAmt * 0.4));
+      const susHz  = cutToHz(base * (state.filterEnvSustain ?? 0.3));
+      const envAtk = Math.max(0.003, state.filterEnvAttack ?? state.attack ?? 0.05);
+      const envDec = Math.max(0.003, state.filterEnvDecay  ?? state.decay  ?? 0.3);
+      const now = this._ctx.currentTime;
+      const fp  = this._fx.filterNode.frequency;
+      fp.cancelScheduledValues(now);
+      fp.setValueAtTime(baseHz, now);
+      fp.linearRampToValueAtTime(peakHz, now + envAtk);
+      fp.linearRampToValueAtTime(susHz,  now + envAtk + envDec);
+    }
+  }
+
+  noteOff(midi, state) {
+    this._synth?.noteOff(midi, state);
+    // Ripristina filtro alla frequenza base durante il release
+    const envAmt = state?.filterEnvAmount ?? 0;
+    if (envAmt > 0 && this._fx && this._ctx) {
+      const cutToHz = c => 80 * Math.pow(800, Math.max(0, Math.min(1, c)));
+      const baseHz = cutToHz(state?.filterCutoff ?? 1.0);
+      const rel = Math.max(0.02, state?.release ?? 0.35);
+      this._fx.filterNode.frequency.setTargetAtTime(baseHz, this._ctx.currentTime, rel / 3);
+    }
+  }
+ 
+  setHold(enabled, state) {
+    this._synth?.setHold(enabled, state);
+  }
+ 
+  setPitchBend(normalizedValue, rangeInSemitones = 2) {
+    this._synth?.setPitchBend(normalizedValue * rangeInSemitones);
+  }
+ 
+  // applyState aggiorna SOLO la chain synth — la drum chain non viene toccata
+  applyState(state) {
+    this._synth?.applyState(state);
+    this._fx?.applyState(state);
+    if (this._leslie) {
+      if (state.leslieMode  !== undefined) this._leslie.setMode(state.leslieMode);
+      if (state.leslieDepth !== undefined) this._leslie.setDepth(state.leslieDepth);
+    }
+  }
+ 
+  // Metodo separato per aggiornare i parametri FX dei drum
+  // Chiamato solo dalla DrumPanel, mai da loadPreset
+  applyDrumState(state) {
+    this._drumFx?.applyDrumState(state);
+  }
+ 
+  setLeslie(mode)  { this._leslie?.setMode(mode); }
+  setVolume(v)     { this._fx?.setVolume(v); }
+ 
+  getActiveNotes()  { return this._synth?.getActiveNotes() ?? []; }
+  getPolyCount()    { return this._synth?.getPolyCount()   ?? 0;  }
+  getContext()      { return this._ctx; }
+  isReady()         { return this._ready; }
+  getAnalyser()     { return this._analyser; }
+  getLeslie()       { return this._leslie; }
+ 
+  // getFxInput ora restituisce l'input della chain DRUM (separata dal synth)
+  getFxInput()      { return this._drumFx?.inputNode ?? null; }
+ 
+  getMediaStream() {
+    if (!this._ctx) return null;
+    if (!this._mediaStreamDest) {
+      this._mediaStreamDest = this._ctx.createMediaStreamDestination();
+      this._analyser?.connect(this._mediaStreamDest);
+    }
+    return this._mediaStreamDest.stream;
+  }
+ 
+  // ── Per-track API (4 tracce melodiche del sequencer) ─────────────────────────
+
+  // Valori correnti memorizzati per applicarli ad ogni noteOn
+  _trackVolumes = [1, 1, 1, 1];
+  _trackPans    = [0, 0, 0, 0];
+
+  trackNoteOn(note, state, trackIdx) {
+    this.wake();
+    // Applica gain e pan correnti immediatamente prima del noteOn,
+    // così ogni nota parte con i valori del mixer aggiornati
+    const g = this._trackGain[trackIdx];
+    const p = this._trackPan[trackIdx];
+    const now = this._ctx?.currentTime ?? 0;
+    if (g) {
+      g.gain.cancelScheduledValues(now);
+      g.gain.setValueAtTime(this._trackVolumes[trackIdx] ?? 1, now);
+    }
+    if (p) {
+      p.pan.cancelScheduledValues(now);
+      p.pan.setValueAtTime(this._trackPans[trackIdx] ?? 0, now);
+    }
+    this._trackSynths[trackIdx]?.noteOn(note, state);
+  }
+
+  trackNoteOff(note, state, trackIdx) {
+    this._trackSynths[trackIdx]?.noteOff(note, state);
+  }
+
+  setTrackVolume(trackIdx, vol) {
+    const g = this._trackGain[trackIdx];
+    if (!g || !this._ctx) return;
+    const v = Math.max(0, Math.min(1.5, vol));
+    this._trackVolumes[trackIdx] = v;
+    // setValueAtTime per applicazione immediata (evita lag TC=0.02 che causa
+    // la prima nota a partire col valore vecchio)
+    const now = this._ctx.currentTime;
+    g.gain.cancelScheduledValues(now);
+    g.gain.setValueAtTime(v, now);
+  }
+
+  setTrackPan(trackIdx, pan) {
+    const p = this._trackPan[trackIdx];
+    if (!p || !this._ctx) return;
+    const v = Math.max(-1, Math.min(1, pan));
+    this._trackPans[trackIdx] = v;
+    const now = this._ctx.currentTime;
+    p.pan.cancelScheduledValues(now);
+    p.pan.setValueAtTime(v, now);
+  }
+
+  static async renderOffline(sampleRate, durationSec, renderFn) {
+    const offlineCtx = new OfflineAudioContext(2, Math.ceil(sampleRate * durationSec), sampleRate);
+    await renderFn(offlineCtx, offlineCtx.destination);
+    return offlineCtx.startRendering();
+  }
+ 
+  destroy() {
+    this._synth?.destroy();
+    this._trackSynths.forEach(s => s?.destroy());
+    this._fx?.destroy();
+    this._leslie?.destroy();
+    try { this._ctx?.close(); } catch(e) {}
+    this._ready = false;
+  }
+}
+ 
+let _instance = null;
+export function getAudioEngine() {
+  if (!_instance) _instance = new AudioEngine();
+  return _instance;
+}
+ 
+export default AudioEngine;
+ 

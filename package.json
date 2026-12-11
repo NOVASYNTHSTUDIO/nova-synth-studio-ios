@@ -1,0 +1,70 @@
+{
+  "name": "nova-synth",
+  "version": "1.5.4",
+  "private": true,
+  "description": "NOVA — virtual synthesizer",
+  "author": "Christian Brogi",
+  "main": "electron/main.js",
+  "scripts": {
+    "dev": "vite",
+    "prebuild": "node scripts/check-public-assets.mjs",
+    "build": "vite build",
+    "preview": "vite preview",
+    "android": "npm run build && npx cap sync android && npx cap open android",
+    "electron:dev": "npm run build && electron .",
+    "electron:build": "npm run build && electron-builder --win nsis"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.3.4",
+    "@capacitor/cli": "^8.3.4",
+    "@capacitor/core": "^8.3.4",
+    "@capacitor/filesystem": "^8.1.2",
+    "@capacitor/share": "^8.0.1",
+    "@revenuecat/purchases-capacitor": "^13.4.1",
+    "midi-file": "^1.2.4",
+    "react": "^18.3.0",
+    "react-dom": "^18.3.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.0",
+    "electron": "^43.1.1",
+    "electron-builder": "^26.15.3",
+    "vite": "^5.4.0",
+    "vite-plugin-pwa": "^0.20.0"
+  },
+  "build": {
+    "appId": "com.vibraniam.novasynth.desktop",
+    "productName": "NOVA Synth Studio",
+    "directories": {
+      "output": "release-electron"
+    },
+    "files": [
+      "electron/**",
+      "dist/**",
+      "package.json",
+      "!node_modules/**/ios/**",
+      "!node_modules/**/android/**",
+      "!node_modules/**/Tests/**",
+      "!node_modules/**/test/**",
+      "!node_modules/**/tests/**",
+      "!node_modules/**/__tests__/**",
+      "!node_modules/**/*.test.*",
+      "!node_modules/**/*.spec.*",
+      "!node_modules/**/*.md",
+      "!node_modules/**/*.map",
+      "!node_modules/@capacitor/cli/**",
+      "!node_modules/.bin/**"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "electron/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "deleteAppDataOnUninstall": false,
+      "include": "electron/installer.nsh"
+    }
+  }
+}

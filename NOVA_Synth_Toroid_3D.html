@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOVA Synth Studio — Toroid 3D Audio</title>
+<style>
+:root{
+  --bg:#030308;
+  --panel:rgba(14,16,24,0.66);
+  --line:rgba(118,255,234,0.35);
+  --text:#eafaf8;
+  --muted:#9ecad6;
+  --cyan:#00ffcc;
+  --fuchsia:#ff007f;
+  --violet:#9400d3;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,Arial,sans-serif}
+#app{position:absolute;inset:0}
+canvas{display:block;width:100%;height:100%;background:var(--bg)}
+.hud{position:absolute;top:16px;left:16px;z-index:3;width:min(320px,calc(100vw - 32px));padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 0 28px rgba(0,255,204,0.12);pointer-events:none;user-select:none}
+.hud-title{margin:0 0 10px;font-size:12px;letter-spacing:0.24em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.meter{border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.02);border-radius:10px;padding:8px}
+.label{font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.value{font-size:17px;font-weight:700;letter-spacing:0.04em;font-variant-numeric:tabular-nums}
+.peak{margin-top:10px}
+.peak-row{display:flex;justify-content:space-between;align-items:baseline}
+.bar{height:8px;border-radius:6px;background:rgba(255,255,255,0.06);overflow:hidden;margin-top:6px}
+.fill{height:100%;width:0%;border-radius:6px;background:linear-gradient(90deg,var(--cyan),var(--fuchsia));box-shadow:0 0 12px rgba(0,255,204,0.8);transition:width 60ms linear}
+.status{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.07);font-size:11px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:#3a4a52}
+.dot.on{background:var(--cyan);box-shadow:0 0 12px rgba(0,255,204,0.9)}
+.err{margin-top:8px;font-size:11px;color:#ff8099;min-height:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.controls{position:absolute;right:16px;bottom:16px;z-index:4;display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+button{border:1px solid rgba(255,255,255,0.14);background:rgba(14,18,28,0.7);color:var(--text);border-radius:12px;padding:10px 16px;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;box-shadow:0 0 18px rgba(255,0,127,0.12)}
+button:hover{transform:translateY(-1px);border-color:rgba(0,255,204,0.45);box-shadow:0 0 22px rgba(0,255,204,0.14)}
+button.active{border-color:var(--cyan);box-shadow:0 0 22px rgba(0,255,204,0.5)}
+.primary{border-color:rgba(0,255,204,0.26)}
+.danger{border-color:rgba(255,0,127,0.25)}
+.hidden{display:none}
+.fatal{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--text);font-family:monospace;padding:24px}
+.brand{position:absolute;top:16px;right:16px;z-index:4;font-size:10px;letter-spacing:0.3em;text-transform:uppercase;color:rgba(158,202,214,0.4);text-decoration:none;pointer-events:auto;user-select:none;transition:color .2s ease,text-shadow .2s ease}
+.brand:hover{color:rgba(0,255,204,0.85);text-shadow:0 0 10px rgba(0,255,204,0.45)}
+@media(max-width:640px){
+  .hud{width:min(260px,calc(100vw - 26px))}
+  .controls{left:16px;justify-content:stretch}
+  button{flex:1 1 150px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<div class="hud">
+  <div class="hud-title">NOVA SYNTH STUDIO</div>
+  <div class="grid">
+    <div class="meter"><div class="label">ALFA</div><div class="value" id="alfaV">0.0&deg;</div></div>
+    <div class="meter"><div class="label">THETA</div><div class="value" id="thetaV">0.0&deg;</div></div>
+    <div class="meter"><div class="label">SOLAR</div><div class="value">126.22 Hz</div></div>
+  </div>
+  <div class="peak">
+    <div class="peak-row">
+      <span class="label">PEAK</span>
+      <span class="value" id="peakV" style="font-size:14px">0.000</span>
+    </div>
+    <div class="bar"><div class="fill" id="peakFill"></div></div>
+  </div>
+  <div class="status">
+    <span><span class="dot" id="dot"></span> <span id="srcLabel">STANDBY</span></span>
+    <span id="fileNameEl"></span>
+  </div>
+  <div class="err" id="errBox"></div>
+</div>
+
+<div class="controls">
+  <input type="file" id="fileInput" class="hidden" accept="audio/wav,audio/x-wav,audio/*">
+  <button id="micBtn" class="primary" type="button">&#127908; MIC</button>
+  <button id="fileBtn" type="button">&#128194; WAV</button>
+  <button id="exportBtn" class="danger" type="button">&#128190; ESPORTA DATA</button>
+</div>
+
+<a class="brand" href="http://www.vibraniam.it" target="_blank" rel="noopener">Vibraniam</a>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  var TAU = Math.PI * 2;
+  var app = document.getElementById('app');
+
+  // ------------------------------------------------------------------ render
+  var renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: false,
+      powerPreference: 'high-performance',
+      preserveDrawingBuffer: true
+    });
+  } catch (err) {
+    app.innerHTML = '<div class="fatal">WebGL non disponibile: ' + err.message + '</div>';
+    return;
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setClearColor(0x030308, 1);
+  app.appendChild(renderer.domElement);
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x030308);
+
+  var camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.set(0, 1.4, 9.5);
+
+  // ------------------------------------------------------------- toroid data
+  var N = 6000;
+  var R = 2.4;
+  var r = 0.9;
+
+  var initialU = new Float32Array(N);
+  var initialV = new Float32Array(N);
+  var initialW = new Float32Array(N);
+  var positions = new Float32Array(N * 3);
+  var colors = new Float32Array(N * 3);
+
+  var PAL = [
+    new THREE.Color('#00ffcc'),
+    new THREE.Color('#ff007f'),
+    new THREE.Color('#9400d3'),
+    new THREE.Color('#00ffcc')
+  ];
+  var tmpC = new THREE.Color();
+
+  for (var i = 0; i < N; i++) {
+    var u = (i / N) * TAU;
+    var v = ((i * 0.6180339887498949) % 1) * TAU;
+    initialU[i] = u;
+    initialV[i] = v;
+    initialW[i] = (i % 4 === 0) ? 1.0 : Math.pow(Math.random(), 0.5) * 0.85;
+
+    var t = (v / TAU) * 3;
+    var i0 = Math.floor(t) % 3;
+    var f = t - Math.floor(t);
+    tmpC.r = PAL[i0].r + (PAL[i0 + 1].r - PAL[i0].r) * f;
+    tmpC.g = PAL[i0].g + (PAL[i0 + 1].g - PAL[i0].g) * f;
+    tmpC.b = PAL[i0].b + (PAL[i0 + 1].b - PAL[i0].b) * f;
+    var gl = 0.7 + Math.random() * 0.3;
+    var o = i * 3;
+    colors[o] = tmpC.r * gl;
+    colors[o + 1] = tmpC.g * gl;
+    colors[o + 2] = tmpC.b * gl;
+  }
+
+  var geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+  var mat = new THREE.PointsMaterial({
+    size: 0.06,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.9,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    sizeAttenuation: true
+  });
+
+  var group = new THREE.Group();
+  group.add(new THREE.Points(geo, mat));
+
+  var glowMat = new THREE.PointsMaterial({
+    size: 0.18,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.1,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    sizeAttenuation: true
+  });
+  group.add(new THREE.Points(geo, glowMat));
+  scene.add(group);
+
+  var NH = 420;
+  var hazeA = new Float32Array(NH);
+  var hazeR = new Float32Array(NH);
+  var hazeY = new Float32Array(NH);
+  var hazeSeed = new Float32Array(NH);
+  var hazePos = new Float32Array(NH * 3);
+  var hazeCol = new Float32Array(NH * 3);
+  var haze = new THREE.BufferGeometry();
+  for (var h = 0; h < NH; h++) {
+    hazeA[h] = Math.random() * TAU;
+    hazeR[h] = 6.5 + Math.random() * 6.5;
+    hazeY[h] = (Math.random() - 0.5) * 4.2;
+    hazeSeed[h] = Math.random() * TAU;
+    var ho = h * 3;
+    var hc = h % 3;
+    var hf = Math.random();
+    hazeCol[ho] = (PAL[hc].r + (PAL[hc + 1].r - PAL[hc].r) * hf) * 0.5;
+    hazeCol[ho + 1] = (PAL[hc].g + (PAL[hc + 1].g - PAL[hc].g) * hf) * 0.5;
+    hazeCol[ho + 2] = (PAL[hc].b + (PAL[hc + 1].b - PAL[hc].b) * hf) * 0.5;
+    hazePos[ho] = Math.cos(hazeA[h]) * hazeR[h];
+    hazePos[ho + 1] = hazeY[h];
+    hazePos[ho + 2] = Math.sin(hazeA[h]) * hazeR[h];
+  }
+  haze.setAttribute('position', new THREE.BufferAttribute(hazePos, 3));
+  haze.setAttribute('color', new THREE.BufferAttribute(hazeCol, 3));
+  var hazeMat = new THREE.PointsMaterial({
+    size: 0.03,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.2,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    sizeAttenuation: true
+  });
+  scene.add(new THREE.Points(haze, hazeMat));
+
+  // ------------------------------------------------------------ audio graph
+  var audio = {
+    ctx: null,
+    analyser: null,
+    timeData: null,
+    byteData: null,
+    micStream: null,
+    micSource: null,
+    fileSource: null,
+    kind: 'none',
+    peak: 0,
+    peakMax: 0,
+    fileName: ''
+  };
+  var opSeq = 0;
+
+  function ensureAudio() {
+    if (!audio.ctx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) throw new Error('AudioContext non supportato');
+      audio.ctx = new AC();
+    }
+    if (!audio.analyser ||
+        (typeof audio.analyser.getFloat32TimeDomainData !== 'function' &&
+         typeof audio.analyser.getByteTimeDomainData !== 'function')) {
+      audio.analyser = audio.ctx.createAnalyser();
+      audio.analyser.fftSize = 2048;
+      audio.analyser.smoothingTimeConstant = 0;
+      audio.timeData = new Float32Array(audio.analyser.fftSize);
+      audio.byteData = new Uint8Array(audio.analyser.fftSize);
+      audio.analyser.connect(audio.ctx.destination);
+    }
+    if (audio.ctx.state === 'suspended') audio.ctx.resume();
+  }
+
+  function stopAllSources() {
+    if (audio.micSource) {
+      try { audio.micSource.disconnect(); } catch (e) {}
+      audio.micSource = null;
+    }
+    if (audio.micStream) {
+      try { audio.micStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+      audio.micStream = null;
+    }
+    if (audio.fileSource) {
+      try { audio.fileSource.onended = null; } catch (e) {}
+      try { audio.fileSource.stop(); } catch (e) {}
+      try { audio.fileSource.disconnect(); } catch (e) {}
+      audio.fileSource = null;
+    }
+    audio.kind = 'none';
+    audio.fileName = '';
+  }
+
+  function readPeak() {
+    if (!audio.analyser) return 0;
+    var max = 0;
+    try {
+      if (typeof audio.analyser.getFloat32TimeDomainData === 'function') {
+        audio.analyser.getFloat32TimeDomainData(audio.timeData);
+        var d = audio.timeData;
+        for (var i = 0; i < d.length; i++) {
+          var s = d[i];
+          if (s < 0) s = -s;
+          if (s > max) max = s;
+        }
+      } else if (typeof audio.analyser.getByteTimeDomainData === 'function') {
+        audio.analyser.getByteTimeDomainData(audio.byteData);
+        var b = audio.byteData;
+        for (var j = 0; j < b.length; j++) {
+          var v = b[j] - 128;
+          if (v < 0) v = -v;
+          if (v > max) max = v;
+        }
+        max = max / 128;
+      }
+    } catch (e) {
+      return 0;
+    }
+    return max;
+  }
+
+  async function startMic() {
+    var seq = ++opSeq;
+    try { ensureAudio(); } catch (e) { setErr(e.message); return; }
+    stopAllSources();
+    setErr('');
+    try {
+      await audio.ctx.resume();
+      var stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+      });
+      if (seq !== opSeq) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+      audio.micStream = stream;
+      audio.micSource = audio.ctx.createMediaStreamSource(stream);
+      audio.micSource.connect(audio.analyser);
+      if (audio.ctx.state === 'suspended') await audio.ctx.resume();
+      audio.kind = 'mic';
+    } catch (e) {
+      stopAllSources();
+      setErr('Microfono: ' + (e && e.message ? e.message : e));
+    }
+  }
+
+  async function startWav(file) {
+    var seq = ++opSeq;
+    try { ensureAudio(); } catch (e) { setErr(e.message); return; }
+    stopAllSources();
+    setErr('');
+    try {
+      await audio.ctx.resume();
+      var buf = await file.arrayBuffer();
+      var decoded = await audio.ctx.decodeAudioData(buf);
+      if (seq !== opSeq) return;
+      var src = audio.ctx.createBufferSource();
+      src.buffer = decoded;
+      src.loop = true;
+      src.connect(audio.analyser);
+      src.onended = function () { if (audio.kind === 'wav') stopAllSources(); };
+      src.start();
+      audio.fileSource = src;
+      audio.kind = 'wav';
+      audio.fileName = file.name;
+      if (audio.ctx.state === 'suspended') await audio.ctx.resume();
+    } catch (e) {
+      stopAllSources();
+      setErr('File audio: ' + (e && e.message ? e.message : e));
+    }
+  }
+
+  // ------------------------------------------------------------------- UI
+  var alfaVEl = document.getElementById('alfaV');
+  var thetaVEl = document.getElementById('thetaV');
+  var peakVEl = document.getElementById('peakV');
+  var peakFillEl = document.getElementById('peakFill');
+  var dotEl = document.getElementById('dot');
+  var srcLabelEl = document.getElementById('srcLabel');
+  var fileNameEl = document.getElementById('fileNameEl');
+  var errBox = document.getElementById('errBox');
+  var micBtn = document.getElementById('micBtn');
+  var fileBtn = document.getElementById('fileBtn');
+  var exportBtn = document.getElementById('exportBtn');
+  var fileInput = document.getElementById('fileInput');
+
+  function setErr(msg) { errBox.textContent = msg || ''; }
+
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+
+  function fmtDeg(rad) { return ((rad * 180 / Math.PI) % 360).toFixed(1) + '\u00b0'; }
+
+  function updateStatus() {
+    if (audio.kind === 'mic') {
+      srcLabelEl.textContent = 'MIC LIVE';
+      dotEl.className = 'dot on';
+      micBtn.textContent = 'MIC ON';
+      micBtn.classList.add('active');
+      fileNameEl.textContent = '';
+    } else if (audio.kind === 'wav') {
+      srcLabelEl.textContent = 'FILE WAV';
+      dotEl.className = 'dot on';
+      micBtn.textContent = 'MIC';
+      micBtn.classList.remove('active');
+      fileNameEl.textContent = audio.fileName;
+    } else {
+      srcLabelEl.textContent = 'STANDBY';
+      dotEl.className = 'dot';
+      micBtn.textContent = 'MIC';
+      micBtn.classList.remove('active');
+      fileNameEl.textContent = '';
+    }
+  }
+
+  // ------------------------------------------------------------- animation
+  var theta = 0;
+  var alpha = 0;
+  var thetaE = 0;
+  var last = 0;
+  var errCount = 0;
+
+  function animate(now) {
+    requestAnimationFrame(animate);
+    try {
+      var dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+      last = now;
+
+      var raw = readPeak();
+      if (raw > audio.peak) audio.peak = raw;
+      else audio.peak *= Math.exp(-dt * 8);
+      if (audio.peak < 0.00005) audio.peak = 0;
+      if (raw > audio.peakMax) audio.peakMax = raw;
+
+      var s = now * 0.001;
+
+      theta += dt * (0.55 + audio.peak * 7);
+      alpha += dt * (0.14 + audio.peak * 0.5);
+
+      thetaE += (audio.peak - thetaE) * Math.min(1, dt * 1.6);
+
+      var alphaE = audio.peak;
+
+      group.rotation.y = alpha;
+      group.rotation.x = 0.42 + Math.sin(s * 0.3) * 0.1 + alphaE * 0.22;
+      group.rotation.z = Math.sin(s * 0.19) * 0.14;
+      var sc = 1 + alphaE * 0.13;
+      group.scale.set(sc, sc, sc);
+      group.position.x = Math.cos(s * 0.07) * 0.3 * thetaE;
+      group.position.y = Math.sin(s * 0.1) * 0.28 * thetaE;
+
+      var pos = geo.attributes.position.array;
+      for (var i = 0; i < N; i++) {
+        var u = initialU[i];
+        var v = initialV[i];
+        var w = initialW[i];
+        var uu = u + theta;
+        var vv = v + theta * 0.35;
+
+        var lobe = (0.03 + alphaE * 0.2) * (
+          Math.sin(u * 5 + theta * 0.5) * 0.85 +
+          Math.sin(u * 3 - theta * 0.35) * 0.6 +
+          Math.cos(u * 2 + Math.sin(theta * 0.22)) * 0.75
+        );
+        var grav = thetaE * (Math.sin(u * 2 + theta * 0.07) * 0.24 + Math.sin(u * 4 - theta * 0.05) * 0.1);
+        var wob = Math.sin(u * 2 + theta * 1.4) * (0.08 + alphaE * 0.38);
+        var big = R * (1 + alphaE * 0.13) + lobe + grav + wob;
+        var sml = r * (1 + Math.sin(v * 3 + theta * 2) * 0.05) * (1 + alphaE * 0.18) * w;
+
+        var cv = Math.cos(vv);
+        var sv = Math.sin(vv);
+        var cu = Math.cos(uu);
+        var su = Math.sin(uu);
+        var o = i * 3;
+        pos[o] = (big + sml * cv) * cu;
+        pos[o + 1] = (big + sml * cv) * su;
+        pos[o + 2] = sml * sv + Math.sin(u * 3 + theta * 1.1) * (0.15 + alphaE * 0.6);
+      }
+      geo.attributes.position.needsUpdate = true;
+
+      mat.size = 0.05 + alphaE * 0.05;
+      mat.opacity = 0.55 + alphaE * 0.45;
+      glowMat.size = 0.16 + alphaE * 0.18;
+      glowMat.opacity = 0.08 + alphaE * 0.38;
+
+      var hp = haze.attributes.position.array;
+      for (var h = 0; h < NH; h++) {
+        var ho = h * 3;
+        var rr = hazeR[h] + Math.sin(s * 0.15 + hazeSeed[h] * 2.1) * 0.18;
+        var aa = hazeA[h] + s * 0.012 + Math.sin(s * 0.07 + hazeSeed[h]) * 0.02;
+        var yy = hazeY[h] + Math.sin(s * 0.11 + hazeSeed[h] * 1.7) * 0.3;
+        hp[ho] = Math.cos(aa) * rr;
+        hp[ho + 1] = yy * (1 + alphaE * 0.12);
+        hp[ho + 2] = Math.sin(aa) * rr;
+      }
+      haze.attributes.position.needsUpdate = true;
+      hazeMat.opacity = 0.15 + alphaE * 0.12;
+      hazeMat.size = 0.025 + alphaE * 0.02;
+
+      camera.position.x = Math.sin(s * 0.28) * 0.9;
+      camera.position.y = 1.4 + Math.cos(s * 0.21) * 0.5;
+      camera.position.z = 9.5 + alphaE * 1.5 + thetaE * 1.0;
+      camera.lookAt(0, 0, 0);
+
+      renderer.render(scene, camera);
+
+      alfaVEl.textContent = fmtDeg(alpha);
+      thetaVEl.textContent = fmtDeg(theta);
+      peakVEl.textContent = audio.peak.toFixed(3);
+      peakFillEl.style.width = Math.round(Math.min(1, audio.peak) * 100) + '%';
+    } catch (e) {
+      if (errCount < 3) { errCount++; console.error(e); }
+    }
+  }
+
+  // ----------------------------------------------------------------- export
+  function exportData() {
+    try {
+      renderer.render(scene, camera);
+      var now = new Date();
+      var stamp = '' + now.getFullYear() + pad2(now.getMonth() + 1) + pad2(now.getDate()) + '_' +
+                  pad2(now.getHours()) + pad2(now.getMinutes()) + pad2(now.getSeconds());
+      var srcDesc = audio.kind === 'mic' ? 'MICROFONO LIVE' :
+                    audio.kind === 'wav' ? 'FILE WAV: ' + audio.fileName : 'STANDBY';
+      var report = [
+        'NOVA SYNTH STUDIO \u2014 REPORT',
+        '==========================',
+        'Data: ' + now.toLocaleString('it-IT'),
+        'ISO: ' + now.toISOString(),
+        'PEAK assoluto (Float32): ' + audio.peakMax.toFixed(6),
+        'PEAK corrente: ' + audio.peak.toFixed(4),
+        'Sorgente: ' + srcDesc,
+        'SOLAR: 126.22 Hz',
+        'FFT: 2048',
+        'Punti: ' + N,
+        'ALFA: ' + fmtDeg(alpha),
+        'THETA: ' + fmtDeg(theta),
+        ''
+      ].join('\n');
+
+      var blob = new Blob([report], { type: 'text/plain;charset=utf-8' });
+      var a1 = document.createElement('a');
+      a1.href = URL.createObjectURL(blob);
+      a1.download = 'nova_report_' + stamp + '.txt';
+      document.body.appendChild(a1);
+      a1.click();
+      a1.remove();
+
+      var a2 = document.createElement('a');
+      a2.href = renderer.domElement.toDataURL('image/png');
+      a2.download = 'nova_toroid_' + stamp + '.png';
+      document.body.appendChild(a2);
+      a2.click();
+      a2.remove();
+    } catch (e) {
+      setErr('Export: ' + e.message);
+    }
+  }
+
+  // ----------------------------------------------------------------- events
+  micBtn.addEventListener('click', function () {
+    if (audio.kind === 'mic') {
+      stopAllSources();
+      updateStatus();
+      return;
+    }
+    startMic().then(updateStatus);
+  });
+
+  fileBtn.addEventListener('click', function () { fileInput.click(); });
+
+  fileInput.addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    startWav(file).then(updateStatus);
+  });
+
+  exportBtn.addEventListener('click', exportData);
+
+  window.addEventListener('resize', function () {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  updateStatus();
+  requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>

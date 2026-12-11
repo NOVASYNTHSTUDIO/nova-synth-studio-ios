@@ -1,0 +1,62 @@
+Apri src/engine/SynthEffects.js.
+Trova e sostituisci ESATTAMENTE questo blocco (righe ~187-209):
+
+// DA SOSTITUIRE:
+    this.shimmerSend   = A.createGain();           this.shimmerSend.gain.value   = 0;
+    this.shimmerWet    = A.createGain();           this.shimmerWet.gain.value    = 0;
+    this.shimmerFB     = A.createGain();           this.shimmerFB.gain.value     = 0.4;
+    this.shimmerFilter = A.createBiquadFilter();
+    this.shimmerFilter.type            = "highshelf";
+    this.shimmerFilter.frequency.value = 3000;
+    this.shimmerFilter.gain.value      = 8;
+    this.shimmerDly1   = A.createDelay(2.0);       this.shimmerDly1.delayTime.value  = 0.1;
+    this.shimmerDly2   = A.createDelay(2.0);       this.shimmerDly2.delayTime.value  = 0.15;
+
+    this.preFX.connect(this.shimmerSend);
+    this.shimmerSend.connect(this.shimmerDly1);
+    this.shimmerSend.connect(this.shimmerDly2);
+    // output → wet
+    this.shimmerDly1.connect(this.shimmerWet);
+    this.shimmerDly2.connect(this.shimmerWet);
+    // output → filter → fb → entrambi i delay (loop)
+    this.shimmerDly1.connect(this.shimmerFilter);
+    this.shimmerDly2.connect(this.shimmerFilter);
+    this.shimmerFilter.connect(this.shimmerFB);
+    this.shimmerFB.connect(this.shimmerDly1);
+    this.shimmerFB.connect(this.shimmerDly2);
+    this.shimmerWet.connect(this.masterGain);
+
+// CON QUESTO:
+    this.shimmerSend   = A.createGain();           this.shimmerSend.gain.value   = 0;
+    this.shimmerWet    = A.createGain();           this.shimmerWet.gain.value    = 0;
+    this.shimmerFB     = A.createGain();           this.shimmerFB.gain.value     = 0.25;  // era 0.4, abbassato per evitare larsen
+    this.shimmerFilter = A.createBiquadFilter();
+    this.shimmerFilter.type            = "highshelf";
+    this.shimmerFilter.frequency.value = 3000;
+    this.shimmerFilter.gain.value      = 3;   // era 8dB, abbassato a 3dB
+    this.shimmerDly1   = A.createDelay(2.0);       this.shimmerDly1.delayTime.value  = 0.1;
+    this.shimmerDly2   = A.createDelay(2.0);       this.shimmerDly2.delayTime.value  = 0.15;
+    // Limiter di protezione anti-larsen in uscita
+    this.shimmerLimiter = A.createDynamicsCompressor();
+    this.shimmerLimiter.threshold.value = -6;
+    this.shimmerLimiter.knee.value      = 3;
+    this.shimmerLimiter.ratio.value     = 20;
+    this.shimmerLimiter.attack.value    = 0.001;
+    this.shimmerLimiter.release.value   = 0.1;
+
+    this.preFX.connect(this.shimmerSend);
+    this.shimmerSend.connect(this.shimmerDly1);
+    this.shimmerSend.connect(this.shimmerDly2);
+    // output → wet → limiter → masterGain
+    this.shimmerDly1.connect(this.shimmerWet);
+    this.shimmerDly2.connect(this.shimmerWet);
+    this.shimmerWet.connect(this.shimmerLimiter);
+    this.shimmerLimiter.connect(this.masterGain);
+    // output → filter → fb → entrambi i delay (loop controllato)
+    this.shimmerDly1.connect(this.shimmerFilter);
+    this.shimmerDly2.connect(this.shimmerFilter);
+    this.shimmerFilter.connect(this.shimmerFB);
+    this.shimmerFB.connect(this.shimmerDly1);
+    this.shimmerFB.connect(this.shimmerDly2);
+
+Non toccare nient'altro. Salva il file.

@@ -1,0 +1,14 @@
+Implementa import/export MIDI con compatibilita General MIDI in NOVA Synth.
+
+1) MAPPA GM PER I DRUM: crea una tabella di conversione tra le 12 voci drum di NOVA e i numeri standard General MIDI: KICK=36, SNARE=38, HIHAT_C=42, HIHAT_O=46, CLAP=39, TOM_H=50, TOM_M=47, TOM_L=43, RIM=37, COWBELL=56, CYMBAL=49, PERC=63 (usa questi numeri o i piu vicini standard GM se diversi).
+
+2) EXPORT MIDI AGGIORNATO: estendi Exporter.toMIDI() per includere anche i drum (canale 10, usando la mappa GM sopra), oltre alle tracce melodiche gia esportate.
+
+3) IMPORT MIDI: aggiungi un pulsante "Importa MIDI" nel sequencer. Usa un input file (.mid). Installa una libreria di parsing MIDI leggera (es. midi-file o midi-parser-js) via npm. Al caricamento:
+   - Le note sul canale 10 (drum) vengono mappate agli ID drum di NOVA tramite la mappa GM->NOVA (inversa di quella sopra)
+   - Le altre note (melodiche) vengono caricate nel sequencer melodico esistente
+   - I dati vengono caricati nel banco attualmente selezionato
+
+4) Non toccare RecorderPanel, SynthPanel, DrumPanel oltre a quanto necessario per aggiungere il pulsante import.
+
+Leggi prima Exporter.js e SequencerPanel.js prima di modificare.
