@@ -2,6 +2,9 @@
   "appId": "com.vibraniam.novasynth",
   "appName": "NOVA Synth",
   "webDir": "dist",
+  "ios": {
+    "backgroundColor": "#111114"
+  },
   "android": {
     "backgroundColor": "#111114",
     "webContentsDebuggingEnabled": false

@@ -15,6 +15,7 @@ import { TrackBusFx } from "./TrackBusFx.js";
 import { LeslieEngine } from "./LeslieEngine.js";
 import { Arpeggiator  } from "./Arpeggiator.js";
 import { VocoderEngine } from "./VocoderEngine.js";
+import { setupIOSAudioSession } from "./iosAudio.js";
 import { getActivePerformanceLevel, PERFORMANCE_LEVELS, savePerformanceLevel, getEffectiveLimits } from "./PerformanceMode.js";
 import { getSavedBufferMode, saveBufferMode, getBufferLatencyHint, ECO_BUFFER_MODE, ECO_BUFFER_HINT } from "./latencyMode.js";
 
@@ -202,6 +203,7 @@ export class AudioEngine {
       this._finalLimiter.connect(this._finalClip);
       this._finalClip.connect(this._ctx.destination);
       this._ctx.resume();   // sblocca il contesto se partito suspended (policy autoplay)
+      setupIOSAudioSession(this._ctx);   // iOS: suona anche con switch silenzioso, riprende dopo interruzioni
 
       // ── FX SYNTH → Leslie ───────────────────────────────────────────────
       // Questa chain riceve SOLO il synth e viene aggiornata dai preset

@@ -14,6 +14,24 @@ import { Purchases, LOG_LEVEL } from "@revenuecat/purchases-capacitor";
 // non il Test Store). Le public key sono pensate per stare nel client.
 const REVENUECAT_ANDROID_API_KEY = "goog_JrGxfktwYXDQxvJuEDUHxKAeqxO";
 
+// iOS: la public key RevenueCat per App Store (prefisso "appl_") va fornita a
+// build time con la variabile VITE_REVENUECAT_IOS_KEY (nel workflow arriva dal
+// GitHub Secret REVENUECAT_IOS_KEY). Se manca, gli acquisti su iOS restano
+// DISATTIVATI: nessuna key inventata, nessun fallback sulla key Android.
+const REVENUECAT_IOS_API_KEY = import.meta.env.VITE_REVENUECAT_IOS_KEY || "";
+
+function isIOS() {
+  try {
+    return typeof window !== "undefined" && window.Capacitor?.getPlatform?.() === "ios";
+  } catch (e) {
+    return false;
+  }
+}
+
+function getApiKey() {
+  return isIOS() ? REVENUECAT_IOS_API_KEY : REVENUECAT_ANDROID_API_KEY;
+}
+
 const FOUNDER_ENTITLEMENT_ID = "founder_pass";
 const FOUNDER_KEY = "nova_founder_status"; // stessa chiave usata in premiumStatus.js
 // Popup di benvenuto Founder: mostrato UNA volta sola, dopo un acquisto reale.
@@ -30,7 +48,7 @@ let configured = false;
  * Le key valide per la produzione Android hanno prefisso "goog_".
  */
 function isTestStoreKeyInProduction() {
-  return import.meta.env.PROD && REVENUECAT_ANDROID_API_KEY.startsWith("test_");
+  return import.meta.env.PROD && getApiKey().startsWith("test_");
 }
 
 /**
@@ -40,6 +58,10 @@ function isTestStoreKeyInProduction() {
  */
 export async function initPurchases() {
   if (configured) return;
+  if (!getApiKey()) {
+    console.warn("[purchases] nessuna key RevenueCat per questa piattaforma: acquisti disattivati.");
+    return;
+  }
   if (isTestStoreKeyInProduction()) {
     console.error(
       "[purchases] BLOCCATO: key RevenueCat Test Store (test_) in build di " +
@@ -49,7 +71,7 @@ export async function initPurchases() {
   }
   try {
     await Purchases.setLogLevel({ level: LOG_LEVEL.WARN });
-    await Purchases.configure({ apiKey: REVENUECAT_ANDROID_API_KEY });
+    await Purchases.configure({ apiKey: getApiKey() });
     configured = true;
   } catch (e) {
     console.error("[purchases] init fallita:", e);
