@@ -555,8 +555,9 @@ function SongListModal({ songs, onLoad, onDelete, onClose }) {
 }
 
 // ── ProjectListModal ──────────────────────────────────────────────────────────
-function ProjectListModal({ projects, onLoad, onDelete, onClose }) {
+function ProjectListModal({ projects, onLoad, onDelete, onExport, onImportFile, onClose }) {
   const C = useTheme();
+  const importRef = useRef(null);
   return (
     <div
       style={{
@@ -577,6 +578,21 @@ function ProjectListModal({ projects, onLoad, onDelete, onClose }) {
           <span style={{ flex:1, fontWeight:800, fontSize:14, letterSpacing:"0.10em",
             textTransform:"uppercase", color:C.teal }}>I MIEI PROGETTI</span>
           <span style={{ color:C.dim, fontSize:12, fontWeight:600 }}>{projects.length} progetti</span>
+          {/* IMPORTA da file .nova-project.json (non occupa uno slot: si apre, poi si può salvare) */}
+          <input
+            ref={importRef}
+            type="file"
+            accept=".json,application/json"
+            style={{ display:"none" }}
+            onChange={onImportFile}
+          />
+          <button
+            onClick={() => importRef.current?.click()}
+            style={{
+              flexShrink:0, background:`${C.accent}20`, border:`1px solid ${C.accent}88`,
+              borderRadius:5, padding:"5px 9px", fontSize:11, fontWeight:700,
+              fontFamily:FONT, color:C.accent, cursor:"pointer",
+            }}>IMPORTA FILE</button>
           <button onClick={onClose} style={{
             background:"none", border:"none", color:C.dim,
             fontSize:22, cursor:"pointer", lineHeight:1, padding:"0 4px",
@@ -605,6 +621,14 @@ function ProjectListModal({ projects, onLoad, onDelete, onClose }) {
                   borderRadius:5, padding:"5px 11px", fontSize:12, fontWeight:700,
                   fontFamily:FONT, color:C.teal, cursor:"pointer",
                 }}>LOAD</button>
+              <button
+                onClick={() => onExport(p)}
+                title="Esporta questo progetto come file .nova-project.json"
+                style={{
+                  flexShrink:0, background:"transparent", border:`1px solid ${C.line}`,
+                  borderRadius:5, padding:"5px 8px", fontSize:12, fontWeight:700,
+                  fontFamily:FONT, color:C.dim, cursor:"pointer",
+                }}>⬇</button>
               <button
                 onClick={() => onDelete(p.id)}
                 style={{
@@ -1580,6 +1604,47 @@ export default function SequencerPanel({ sequencer, synthState, initEngines, ana
     setSavedProjects(next);
   };
 
+  // ── Project file export / import (.nova-project.json) ─────────────────────
+  // Il progetto salvato vive solo in localStorage (si perde se si disinstalla
+  // l'app e non si sposta su un altro dispositivo): export/import da file
+  // permettono backup e condivisione. Il formato è lo stesso oggetto Project v2
+  // salvato in localStorage.
+  const handleProjectExport = async (project) => {
+    try {
+      const safe = String(project.name ?? "nova-project").replace(/[^\w\-]+/g, "_").slice(0, 60) || "nova-project";
+      const blob = new Blob([JSON.stringify(project)], { type:"application/json" });
+      await Exporter.saveBlob(blob, `${safe}.nova-project.json`);
+      showMelodicToastMsg(`Progetto "${project.name}" esportato`);
+    } catch (err) {
+      console.error("Project export:", err);
+      showMelodicToastMsg("Errore esportazione progetto");
+    }
+  };
+
+  const handleProjectFileImport = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      if (file.size > 8 * 1024 * 1024) throw new Error("file troppo grande");
+      const obj = JSON.parse(await file.text());
+      const valid = obj && typeof obj === "object" && !Array.isArray(obj) &&
+        obj.version === 2 && obj.synthBanks && typeof obj.synthBanks === "object" &&
+        obj.transport && typeof obj.transport === "object";
+      if (!valid) throw new Error("formato non riconosciuto");
+      const name = String(obj.name ?? file.name.replace(/\.json$/i, "")).slice(0, 60) || "IMPORTATO";
+      setShowProjectModal(false);
+      // Stesso flusso del LOAD: conferma di sostituzione totale, poi doLoadProject.
+      // Non viene salvato in automatico (nessun conflitto col limite di slot).
+      setPendingProjectLoad({ ...obj, id: String(Date.now()), name });
+      setShowProjectLoadConfirm(true);
+    } catch (err) {
+      console.error("Project import:", err);
+      setShowProjectModal(false);   // il toast sta sotto la modale: chiudila per mostrarlo
+      showMelodicToastMsg("File progetto non valido");
+    }
+  };
+
   // ── Import MIDI ───────────────────────────────────────────────────────────
   const midiFileRef = useRef(null);
 
@@ -1795,6 +1860,8 @@ export default function SequencerPanel({ sequencer, synthState, initEngines, ana
           projects={savedProjects}
           onLoad={handleProjectLoad}
           onDelete={handleProjectDelete}
+          onExport={handleProjectExport}
+          onImportFile={handleProjectFileImport}
           onClose={() => setShowProjectModal(false)}
         />
       )}
