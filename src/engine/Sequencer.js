@@ -593,7 +593,9 @@ export class Sequencer {
     }
 
     return {
-      transport: { bpm: this._bpm, swing: this._swing, subdivision: this._subdivision },
+      // drumSteps: lunghezza del pattern batteria (1..32). Prima non veniva
+      // salvata: un progetto con pattern da 32 step tornava a 16 al caricamento.
+      transport: { bpm: this._bpm, swing: this._swing, subdivision: this._subdivision, drumSteps: this._numSteps },
       songMode:  this._songMode,
       songSlots: this._songSlots.map(s => ({ ...s })),
       // Automazione FX per traccia su tempo assoluto Song — 4 slot fissi
@@ -626,6 +628,7 @@ export class Sequencer {
       if (t.bpm)           this.setBPM(t.bpm);
       if (t.swing != null) this.setSwing(t.swing);
       this.setSubdivision(t.subdivision ?? 16);
+      if (t.drumSteps != null) this.setNumSteps(t.drumSteps);
 
       for (let bi = 0; bi < this._melodicBanks.length; bi++) {
         for (let tr = 0; tr < NUM_MEL_TRACKS; tr++) {
