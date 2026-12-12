@@ -35,3 +35,21 @@ export const mergeVoices = (...lists) => {
   for (const l of lists) for (const n of l) { const k = n[0] + ":" + n[1]; if (!seen.has(k)) { seen.add(k); out.push(n); } }
   return out;
 };
+/**
+ * Arpeggio "rimbalzante" ricavato SOLO dalle note già presenti nella partitura:
+ * a ogni finestra di `win` step prende le classi di altezza che suonano in quel
+ * momento in tutte le voci e le arpeggia nel registro lo..hi, una nota ogni `rate` step.
+ * Non aggiunge note estranee all'armonia originale.
+ */
+export function arpFromVoices(lists, { win = 8, rate = 1, lo = 64, hi = 84, shape = "updown", steps = 32 } = {}) {
+  const all = lists.flat(), out = [];
+  for (let w = 0; w < steps; w += win) {
+    const pcs = [...new Set(all.filter(([, s, l]) => s <= w && w < s + l).map(([m]) => m % 12))];
+    if (pcs.length < 2) continue;
+    const tones = []; for (let m = lo; m <= hi; m++) if (pcs.includes(m % 12)) tones.push(m);
+    if (!tones.length) continue;
+    const seq = shape === "updown" ? [...tones, ...tones.slice(1, -1).reverse()] : tones;
+    for (let k = 0, s = w; s < Math.min(w + win, steps); s += rate, k++) out.push([seq[k % seq.length], s, Math.max(1, rate)]);
+  }
+  return out;
+}

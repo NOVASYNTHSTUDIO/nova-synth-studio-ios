@@ -15,7 +15,7 @@ const src = JSON.parse(readFileSync(new URL("../sources/albinoni.json", import.m
 const SPQ = 4, TOTAL_Q = 64 * 3;
 
 const song = new Song({
-  id: "demo-albinoni-adagio", name: "ALBINONI - ADAGIO OP.9 N.2 (NOVA)", bpm: 50, kit: "ANALOG", synthGain: 0.55, drumGain: 0.4,
+  id: "demo-albinoni-adagio", name: "ALBINONI - ADAGIO OP.9 N.2 (NOVA)", bpm: 50, kit: "ANALOG", synthGain: 1.0, drumGain: 0.5,
   credits: "Tomaso Albinoni, Adagio dal Concerto Op. 9 n. 2 (pubblico dominio). Elaborazione di Christian Brogi con Vibraniam NOVA Synth.",
   trackMix: [
     { volume: 0.7, pan: 0.06, mute: false, solo: false },   // T1 violino I / "oboe"

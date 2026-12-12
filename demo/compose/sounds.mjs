@@ -71,3 +71,22 @@ export const BELLS = sound("NOVA STAR BELLS", "STARDUST CHIME", { ...env(0.005, 
 export const ARP = sound("NOVA ECHO ARP", "PLUCK", { ...env(0.003, 0.35, 0, 0.25), ...WIDE, delayMix: 0.4, delayTime: 0.39, delayFeedback: 0.5, reverbMix: 0.4, ...DRIFT(0.25, 0.5), volume: 0.45 });
 
 export { vary };
+
+// Sequencer "rimbalzanti" stile scuola di Berlino: attacco secchissimo, niente sustain,
+// filtro che schiocca. L'eco a mezzo step raddoppia le note (sedicesimi velocissimi).
+export const SEQ_FAST = sound("NOVA BOUNCE SEQ", "PLUCK", {
+  osc1Wave: "Saw", osc1Mix: 0.8, osc2Wave: "Square", osc2Mix: 0.45, osc2Detune: 0.08, osc3Mix: 0, subMix: 0.15,
+  ...env(0.001, 0.1, 0, 0.05), filterCutoff: 0.42, filterResonance: 0.45,
+  filterEnvAmount: 0.55, filterEnvAttack: 0.001, filterEnvDecay: 0.09, filterEnvSustain: 0,
+  osc1Pan: -0.45, osc2Pan: 0.45, stereoWidth: 0.6, autoPanMix: 0.55, autoPanRate: 1.9, autoPanDepth: 1,
+  delayMix: 0.42, delayFeedback: 0.32, reverbMix: 0.12, chorus: 0, volume: 0.42,
+});
+export const SEQ_SLOW = sound("NOVA SLOW BOUNCE", "PLUCK", {
+  osc1Wave: "Triangle", osc1Mix: 0.8, osc2Wave: "Saw", osc2Mix: 0.35, osc2Detune: 0.1, osc3Mix: 0, subMix: 0.2,
+  ...env(0.002, 0.22, 0, 0.1), filterCutoff: 0.5, filterResonance: 0.35,
+  filterEnvAmount: 0.45, filterEnvAttack: 0.001, filterEnvDecay: 0.16, filterEnvSustain: 0,
+  osc1Pan: 0.5, osc2Pan: -0.5, stereoWidth: 0.7, autoPanMix: 0.5, autoPanRate: 0.35, autoPanDepth: 1,
+  delayMix: 0.38, delayFeedback: 0.4, reverbMix: 0.25, volume: 0.4,
+});
+/** Eco legata al tempo: frazione di uno step (0.5 = raddoppia le note, 0.75 = eco puntata) */
+export const seqAt = (snd, bpm, frac = 0.5, label = snd.label) => vary(snd, label, { delayTime: +(60 / bpm / 4 * frac).toFixed(4) });
