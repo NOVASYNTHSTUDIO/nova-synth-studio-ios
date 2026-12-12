@@ -8,7 +8,7 @@ import * as S from "./sounds.mjs";
 
 const OUT = new URL("..", import.meta.url).pathname;
 const song = new Song({
-  id: "demo-ruota-destino", name: "NOVA - LA RUOTA DEL DESTINO", bpm: 66, kit: "ANALOG", synthGain: 0.42, drumGain: 0.44,
+  id: "demo-ruota-destino", name: "NOVA - LA RUOTA DEL DESTINO", bpm: 66, kit: "ANALOG", synthGain: 0.36, drumGain: 0.4,
   credits: "Brano originale di Christian Brogi con Vibraniam NOVA Synth, ispirato allo stile corale epico del Novecento.",
   trackMix: [
     { volume: 0.6, pan: 0, mute: false, solo: false }, { volume: 0.8, pan: 0, mute: false, solo: false },
