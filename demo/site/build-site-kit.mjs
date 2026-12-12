@@ -15,13 +15,13 @@ mkdirSync(dir, { recursive: true });
 const BY = "Elaborazioni di CHRISTIAN BROGI con VIBRANIAM NOVA SYNTH";
 const TRACKS = [
   { file: "NOVA_Demo_Prima_Luce_1min", title: "Prima Luce", tag: "Original · 1 min", credit: "Musica originale di Christian Brogi con Vibraniam NOVA Synth" },
-  { file: "NOVA_Demo_Andalusian_Drift_v2", title: "Andalusian Drift", tag: "Original", credit: "Musica originale di Christian Brogi con Vibraniam NOVA Synth" },
+  { file: "NOVA_Demo_Andalusian_Drift_v3", title: "Andalusian Drift", tag: "Original", credit: "Musica originale di Christian Brogi con Vibraniam NOVA Synth" },
   { file: "NOVA_Demo_Orizzonte_5min", title: "Orizzonte", tag: "Original · 5 min", credit: "Musica originale di Christian Brogi con Vibraniam NOVA Synth" },
   { file: "NOVA_Demo_Il_Viaggio_10min", title: "Il Viaggio (suite)", tag: "Original · 10 min", credit: "Musica originale di Christian Brogi con Vibraniam NOVA Synth" },
-  { file: "NOVA_Bach_Aria_BWV1068", title: "Aria (BWV 1068)", tag: "J. S. Bach", credit: `J. S. Bach, Aria dalla Suite n. 3 BWV 1068 (pubblico dominio). ${BY}. Note: Mutopia Project, CC BY-SA 3.0.` },
-  { file: "NOVA_Albinoni_Adagio_Op9n2", title: "Adagio, Op. 9 n. 2", tag: "T. Albinoni", credit: `Tomaso Albinoni, Adagio dal Concerto Op. 9 n. 2 (pubblico dominio). ${BY}.` },
-  { file: "NOVA_Mozart_Lacrimosa", title: "Lacrimosa (Requiem K. 626)", tag: "W. A. Mozart", credit: `W. A. Mozart / F. X. Süssmayr, Lacrimosa dal Requiem K. 626 (pubblico dominio). ${BY}.` },
-  { file: "NOVA_Beethoven_Inno_alla_gioia", title: "Inno alla gioia", tag: "L. van Beethoven", credit: `L. van Beethoven, Inno alla gioia dalla Sinfonia n. 9 (pubblico dominio). ${BY}.` },
+  { file: "NOVA_Bach_Aria_BWV1068_v2", title: "Aria (BWV 1068)", tag: "J. S. Bach", credit: `J. S. Bach, Aria dalla Suite n. 3 BWV 1068 (pubblico dominio). ${BY}. Note: Mutopia Project, CC BY-SA 3.0.` },
+  { file: "NOVA_Albinoni_Adagio_Op9n2_v2", title: "Adagio, Op. 9 n. 2", tag: "T. Albinoni", credit: `Tomaso Albinoni, Adagio dal Concerto Op. 9 n. 2 (pubblico dominio). ${BY}.` },
+  { file: "NOVA_Mozart_Lacrimosa_v2", title: "Lacrimosa (Requiem K. 626)", tag: "W. A. Mozart", credit: `W. A. Mozart / F. X. Süssmayr, Lacrimosa dal Requiem K. 626 (pubblico dominio). ${BY}.` },
+  { file: "NOVA_Beethoven_Inno_alla_gioia_v2", title: "Inno alla gioia", tag: "L. van Beethoven", credit: `L. van Beethoven, Inno alla gioia dalla Sinfonia n. 9 (pubblico dominio). ${BY}.` },
   { file: "NOVA_Stile_Epico_La_Ruota_del_Destino", title: "La Ruota del Destino", tag: "Original", credit: "Brano originale di Christian Brogi con Vibraniam NOVA Synth, ispirato allo stile corale epico del Novecento." },
   { file: "NOVA_Stile_Neon_Pioggia_su_Neon_City", title: "Pioggia su Neon City", tag: "Original", credit: "Brano originale di Christian Brogi con Vibraniam NOVA Synth, ispirato alle colonne sonore elettroniche anni '80." },
 ];
