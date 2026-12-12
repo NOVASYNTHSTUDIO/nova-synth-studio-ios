@@ -9,7 +9,7 @@ import * as S from "./sounds.mjs";
 
 const OUT = new URL("..", import.meta.url).pathname;
 const song = new Song({
-  id: "demo-orizzonte", name: "NOVA - ORIZZONTE (5 min)", bpm: 60, kit: "ANALOG",
+  id: "demo-orizzonte", name: "NOVA - ORIZZONTE (5 min)", bpm: 60, kit: "ANALOG", synthGain: 0.4, drumGain: 0.44,
   credits: "Elaborazione di Christian Brogi con Vibraniam NOVA Synth",
   trackMix: [
     { volume: 0.6, pan: 0, mute: false, solo: false },
