@@ -1,0 +1,14 @@
+{
+ "seconds": 296,
+ "slots": 37,
+ "synthBanks": 25,
+ "drumBanks": 7,
+ "maxPolyPerTrack": [
+  0,
+  0,
+  5,
+  1
+ ],
+ "tailClashes": 0,
+ "tailClashList": []
+}

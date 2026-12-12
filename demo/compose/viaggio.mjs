@@ -8,7 +8,7 @@ import * as S from "./sounds.mjs";
 
 const OUT = new URL("..", import.meta.url).pathname;
 const song = new Song({
-  id: "demo-il-viaggio", name: "NOVA - IL VIAGGIO (10 min)", bpm: 56, kit: "ANALOG",
+  id: "demo-il-viaggio", name: "NOVA - IL VIAGGIO (10 min)", bpm: 56, kit: "ANALOG", synthGain: 0.4, drumGain: 0.44,
   credits: "Elaborazione di Christian Brogi con Vibraniam NOVA Synth",
   trackMix: [
     { volume: 0.6, pan: 0, mute: false, solo: false },
@@ -20,7 +20,7 @@ const song = new Song({
     KICK: { tune: 43, decay: 0.7, volume: 1.25 }, SNARE: { tune: 158, decay: 0.34, volume: 1.0 },
     HIHAT_C: { tune: 7000, decay: 0.05, volume: 0.6 }, HIHAT_O: { tune: 7000, decay: 0.5, volume: 0.5 },
     CLAP: { tune: 900, decay: 0.32, volume: 0.85 }, TOM_H: { tune: 160, decay: 0.5, volume: 0.95 },
-    TOM_M: { tune: 102, decay: 0.65, volume: 1.0 }, TOM_L: { tune: 53, decay: 1.0, volume: 1.1 },
+    TOM_M: { tune: 102, decay: 0.65, volume: 1.0 }, TOM_L: { tune: 55, decay: 1.0, volume: 1.1 },
     RIM: { tune: 880, decay: 0.1, volume: 0.6 }, COWBELL: { tune: 415, decay: 0.9, volume: 0.4 },
     CYMBAL: { tune: 4500, decay: 2.0, volume: 0.66 }, PERC: { tune: 290, decay: 0.2, volume: 0.7 },
   },
