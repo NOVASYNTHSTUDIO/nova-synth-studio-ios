@@ -7,6 +7,8 @@
  */
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { readdirSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 
 const DEMO = new URL("..", import.meta.url).pathname;
 const out = process.argv[2] ?? "/tmp/site-kit";
@@ -45,6 +47,32 @@ for (const t of TRACKS) {
     <p class="nm-credit">${esc(t.credit)}</p>
   </li>`);
 }
+// ── Preset: i suoni dei brani, uno per file, nel formato che l'app importa
+// (SYNTH → PRESET → IMPORTA, formato NOVA_SYNTH_PRESET). Si saltano i preset di fabbrica.
+const factorySrc = readFileSync(new URL("../../src/engine/SynthPresets.js", import.meta.url), "utf8");
+const presets = new Map();
+for (const t of TRACKS) {
+  const pf = join(DEMO, t.file + ".nova-project.json");
+  if (!existsSync(pf)) continue;
+  const proj = JSON.parse(readFileSync(pf, "utf8"));
+  for (const b of Object.values(proj.synthBanks ?? {})) for (const m of b.metas ?? []) {
+    if (!m?.presetName || !m.presetState || presets.has(m.presetName)) continue;
+    if (factorySrc.includes(`"${m.presetName}"`)) continue;
+    presets.set(m.presetName, { state: m.presetState, from: t.title });
+  }
+}
+const pdir = join(dir, "preset");
+mkdirSync(pdir, { recursive: true });
+const presetItems = [];
+for (const [name, p] of [...presets].sort((a, b) => a[0].localeCompare(b[0]))) {
+  const fn = name.replace(/[^a-zA-Z0-9]/g, "_") + ".json";
+  writeFileSync(join(pdir, fn), JSON.stringify({ format: "NOVA_SYNTH_PRESET", version: "1.0", name, state: p.state,
+    exportedAt: new Date().toISOString(), app: "NOVA SYNTH by VIBRANIAM" }, null, 2));
+  presetItems.push(`    <li><a href="nova-ios-music/preset/${fn}" download>${esc(name)}</a> <span>${esc(p.from)}</span></li>`);
+}
+execFileSync("zip", ["-qj", join(dir, "NOVA_preset_brani.zip"), ...readdirSync(pdir).map(f => join(pdir, f))]);
+const zipMb = (statSync(join(dir, "NOVA_preset_brani.zip")).size / 1048576).toFixed(1);
+
 const html = `<!-- ===== NOVA SYNTH STUDIO iOS - MUSICA E PROGETTI (generato da demo/site/build-site-kit.mjs) ===== -->
 <style>
 #nova-music{max-width:800px;margin:34px auto 25px;padding:0 12px;box-sizing:border-box;text-align:left}
@@ -58,6 +86,10 @@ const html = `<!-- ===== NOVA SYNTH STUDIO iOS - MUSICA E PROGETTI (generato da 
 #nova-music .nm-dl{display:flex;gap:8px;flex-wrap:wrap}
 #nova-music .nm-dl a{font-size:.75rem;font-weight:700;padding:6px 12px;border-radius:980px;border:1px solid rgba(0,0,0,.15);text-decoration:none;color:#1d1d1f}
 #nova-music .nm-credit{margin:8px 0 0;font-size:.7rem;color:#7a7a82;line-height:1.45}
+#nova-music .nm-presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px 14px;font-size:.75rem;margin-top:10px}
+#nova-music .nm-presets li span{color:#7a7a82;font-size:.68rem}
+#nova-music .nm-presets a{color:#1d1d1f;font-weight:700}
+#nova-music h3{margin:26px 0 4px;letter-spacing:1.5px;font-size:1rem}
 #nova-music .nm-how{font-size:.75rem;color:#55555b;line-height:1.55;margin-top:16px}
 </style>
 <section id="nova-music">
@@ -66,10 +98,15 @@ const html = `<!-- ===== NOVA SYNTH STUDIO iOS - MUSICA E PROGETTI (generato da 
   <ul>
 ${items.join("\n")}
   </ul>
+  <h3>PRESET DEI BRANI (${presetItems.length})</h3>
+  <p class="nm-intro" style="text-align:left;margin:0">I suoni usati nei brani, uno per file. <a href="nova-ios-music/NOVA_preset_brani.zip" download><b>Scarica tutti (ZIP, ${zipMb} MB)</b></a> · Nell'app: SYNTH → PRESET → IMPORTA PRESET → scegli il file .json.</p>
+  <ul class="nm-presets">
+${presetItems.join("\n")}
+  </ul>
   <p class="nm-how"><b>Come aprire un progetto:</b> salva il file <i>.nova-project.json</i> sul telefono → NOVA Synth Studio → SEQ → PROGETTI → IMPORTA FILE → CARICA → ▶. Per gli accordi più grandi scegli la modalità <b>PRO</b> in alto. I suoni (preset) sono incorporati in ogni progetto.</p>
 </section>
 <!-- ===== FINE MUSICA E PROGETTI ===== -->
 `;
 writeFileSync(join(out, "nova-ios-music-snippet.html"), html);
 writeFileSync(join(out, "anteprima.html"), `<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NOVA Synth Studio iOS - Musica</title></head><body style="font-family:-apple-system,system-ui,sans-serif;background:#f5f5f7;color:#1d1d1f">${html}</body></html>`);
-console.log("kit pronto in", out, "brani:", items.length);
+console.log("kit pronto in", out, "brani:", items.length, "preset:", presetItems.length);
