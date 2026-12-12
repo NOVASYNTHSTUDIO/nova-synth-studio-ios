@@ -1,3 +1,39 @@
+# Brani dimostrativi NOVA (dicembre 2026)
+
+Tutti i brani sono suonati e registrati dal **motore audio vero dell'app** (AudioEngine + DrumEngine + Sequencer, modalità PRO) con il banco `demo/render/render.mjs`. Per ogni brano ci sono:
+
+- `.mp3`: la registrazione (256 kbps). Se il picco era sotto -1 dBFS è stato alzato solo con un guadagno lineare (nessuna compressione); il valore è nel `.render-report.json`.
+- `.nova-project.json`: il progetto da aprire nell'app (SEQ → PROGETTI → IMPORTA FILE), con note, suoni incorporati, batteria e song.
+- `.mid`: tutte le note (4 tracce + batteria GM), per qualsiasi DAW.
+- `.check.json`: i controlli oggettivi (durata, limiti dell'app, polifonia per traccia, code degli accordi che stonano sull'accordo successivo).
+- `.render-report.json`: i picchi misurati prima e dopo il limiter dell'app.
+
+| Brano | Durata | Note |
+|---|---|---|
+| Prima Luce | 1:00 | originale, RE minore |
+| Andalusian Drift v3 | 3:43 | giri di Christian; stacchi, basso con portamento, timpani, soli con pause, sequencer rimbalzanti |
+| Orizzonte | 5:04 | ambient → groove → stacco corale → climax con ~30 note insieme |
+| Il Viaggio | 10:00 | suite in 6 parti (Alba, Cammino, Rito, Spazio, Ascesa, Ritorno) |
+| Bach, Aria BWV 1068 (v2) | 4:56 | tutte le note originali (Mutopia, CC BY-SA 3.0), ritornelli, groove trip-hop |
+| Albinoni, Adagio Op. 9 n. 2 (v2) | 4:00 | note dalla riduzione per trio (vedi demo/sources); NON è l'"Adagio" di Giazotto |
+| Mozart, Lacrimosa (v2) | 3:12 | le 4 voci originali del coro (completamento Süssmayr) |
+| Beethoven, Inno alla gioia (v2) | 2:52 | tema in 4 esposizioni che crescono, come nella Nona |
+| La Ruota del Destino | 2:26 | originale, ispirato allo stile corale epico |
+| Pioggia su Neon City | 2:46 | originale, ispirato alle colonne sonore elettroniche anni '80 |
+
+Crediti per il sito: "Elaborazioni di CHRISTIAN BROGI con VIBRANIAM NOVA SYNTH"; per i classici anche l'autore originale (pubblico dominio).
+
+**Limiti veri dell'app da sapere**
+- Gli accordi enormi (fino a ~30 note) richiedono **PRO**: in STANDARD ogni traccia ha 8 voci, in ECO 4 (e il riverbero grande è spento).
+- Una song importata può avere più di 16 slot (il motore li suona tutti); dalla UI se ne aggiungono al massimo 16.
+- Ogni bank dura 32 step; 32 bank synth × 4 tracce, 16 bank batteria. La batteria non ha eco: i "timpani" sono un synth (NOVA DEEP TIMPANI) o il tom basso accordato.
+- Niente binaurale vero (HRTF) nell'app: la spazialità usa pan per oscillatore, stereo width, auto-pan lento, eco e riverberi grandi.
+- La lunghezza a 32 step della batteria ora si salva nel progetto (fix in `Sequencer.js`); con build più vecchie la batteria ripete i primi 16 step.
+
+Per rigenerare: `node demo/compose/<brano>.mjs`, poi `node demo/render/render.mjs demo/<file>.nova-project.json <uscita>.mp3`.
+
+---
+
 # Demo NOVA — "ANDALUSIAN DRIFT"
 
 Sequenza completa (circa 2 minuti e mezzo) fatta apposta per l'app: pad lunghi e profondi, lead con glide (portamento), poi entra una batteria house/techno con percussioni tribali ed echi.
