@@ -247,6 +247,18 @@ export class Sequencer {
     return { ...this._trackMeta[this._activeSynthBank][trackIdx] };
   }
 
+  // Lettura per l'export MIDI (Exporter.toMIDI): note di uno step e meta di
+  // una traccia di un bank qualsiasi. Copie, mai i riferimenti interni.
+  getMelodicNotesAt(bank, trackIdx, step) {
+    if (!this._validBankTrack(bank, trackIdx)) return [];
+    return (this._melodicBanks[bank][trackIdx][step] ?? []).map(n => ({ ...n }));
+  }
+  getTrackMetaAt(bank, trackIdx) {
+    if (!this._validBankTrack(bank, trackIdx)) return null;
+    return { ...this._trackMeta[bank][trackIdx] };
+  }
+  getMasterSteps() { return this._masterSteps; }
+
   // ── Track mix (volume / pan / mute / solo) ─────────────────────────────────
   setTrackVolume(trackIdx, vol) {
     if (trackIdx < 0 || trackIdx >= NUM_MEL_TRACKS) return;
