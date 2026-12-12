@@ -1,5 +1,6 @@
 import UIKit
 import Capacitor
+import AVFoundation
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -8,6 +9,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         // Override point for customization after application launch.
+        // NOVA: sessione audio da strumento musicale. Con la categoria
+        // .playback il synth suona anche con l'interruttore "silenzioso"
+        // attivo e non viene zittito dal blocco schermo (UIBackgroundModes
+        // audio è già in Info.plist).
+        activateAudioSession()
         return true
     }
 
@@ -27,6 +33,18 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func applicationDidBecomeActive(_ application: UIApplication) {
         // Restart any tasks that were paused (or not yet started) while the application was inactive. If the application was previously in the background, optionally refresh the user interface.
+        // NOVA: dopo una chiamata/Siri la sessione può essere stata disattivata.
+        activateAudioSession()
+    }
+
+    private func activateAudioSession() {
+        let session = AVAudioSession.sharedInstance()
+        do {
+            try session.setCategory(.playback, mode: .default, options: [])
+            try session.setActive(true)
+        } catch {
+            print("NOVA: AVAudioSession non attivabile: \(error)")
+        }
     }
 
     func applicationWillTerminate(_ application: UIApplication) {

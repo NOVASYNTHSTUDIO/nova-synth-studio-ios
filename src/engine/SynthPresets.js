@@ -6,6 +6,7 @@
  */
 import { isPremiumUnlocked } from './premiumStatus.js';
 import { Exporter } from './Exporter.js';
+import { NOVA2_PRESETS } from './SynthPresetsNova2.js';
 
 export const WAVE_TYPES = {
   Saw:"sawtooth", Square:"square", Triangle:"triangle", Sine:"sine",
@@ -3547,6 +3548,35 @@ const _PREMIUM_NAMES = new Set([
 ]);
 FACTORY.forEach(p => { if (_PREMIUM_NAMES.has(p.name)) p.premium = true; });
 export const FACTORY_PREMIUM = FACTORY.filter(p => p.premium === true);
+
+// ─── NOVA 2: 25 preset nuovi (deep space/binaurali, chitarre larsen, orchestra) ──
+// Definiti in SynthPresetsNova2.js e accodati qui, dopo tutti gli altri:
+// non spostano gli indici dei preset esistenti (FACTORY_CATS resta valido).
+FACTORY.push(...NOVA2_PRESETS);
+
+// ─── FIX inviluppi dei preset di fabbrica ────────────────────────────────────
+// 125 preset di fabbrica scrivono solo l'ADSR globale (attack/decay/sustain/
+// release), ma DEFAULTS definisce già osc1Attack…subRelease e SynthEngine usa
+// quelli per primi (st.osc1Attack ?? st.attack): l'ADSR scritto nel preset
+// veniva ignorato e TUTTI suonavano con 0.03 / 0.12 / 0.80 / 0.35 (pad senza
+// attacco lento, campane senza decadimento, code tagliate). Qui l'ADSR globale
+// del preset riempie le chiavi per-oscillatore che il preset NON definisce,
+// come dice il commento in DEFAULTS ("usato come fallback se per-OSC non
+// definito"). I preset che hanno già gli inviluppi per-OSC non cambiano; i
+// progetti salvati non cambiano (contengono già lo stato completo).
+const _ENV_FALLBACK = [["attack","Attack"],["decay","Decay"],["sustain","Sustain"],["release","Release"]];
+export function applyGlobalEnvFallback(p) {
+  if (!p) return p;
+  for (const [g, suf] of _ENV_FALLBACK) {
+    if (typeof p[g] !== "number") continue;
+    for (const src of ["osc1","osc2","osc3","sub"]) {
+      const k = src + suf;
+      if (p[k] === undefined) p[k] = p[g];
+    }
+  }
+  return p;
+}
+FACTORY.forEach(applyGlobalEnvFallback);
 
 // ─── Named user presets (nome libero, rinomina, cancella) ──────────────────────
 const NAMED_KEY = "nova_user_named_presets";

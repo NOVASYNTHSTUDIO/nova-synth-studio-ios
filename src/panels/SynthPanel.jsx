@@ -11,6 +11,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import Knob     from "../components/Knob.jsx";
 import EditableValue from "../components/EditableValue.jsx";
 import Icon     from "../components/Icon.jsx";
+import { NOVA2_CATEGORY } from "../engine/SynthPresetsNova2.js";
 import { FACTORY, FACTORY_PREMIUM, loadUserSlot, hasUserSlot, DEFAULTS,
   getUserNamedPresets, saveUserNamedPreset, renameUserNamedPreset, deleteUserNamedPreset,
   canSavePreset, exportPreset, importPreset,
@@ -374,7 +375,7 @@ function ADSRCurve({ attack, decay, sustain, release, hold=0, decay2=0, sustain2
 const CATEGORY_ORDER = [
   "PIANO & KEYS", "BASS", "STRINGS & PAD", "BRASS & WINDS",
   "LEAD", "GUITAR", "BELLS & MALLET", "FX & AMBIENT",
-  "VIBRANIAM ORIGINALS", "ABSYNTH FX COLLECTION", "VIBRANIAM STRATOS",
+  "VIBRANIAM ORIGINALS", "ABSYNTH FX COLLECTION", "VIBRANIAM STRATOS", "NOVA DEEP SPACE", "NOVA ORCHESTRA",
 ];
 
 // Categoria per ogni indice del FACTORY array (224 preset totali: 155 + 66 VIBRANIAM STRATOS + 3 NOVA DEMO)
@@ -503,7 +504,7 @@ function PresetModal({ onSelect, onClose, userPresets = [], onLoadUser, onRename
 
   const grouped = {};
   FACTORY.forEach((p, i) => {
-    const cat = FACTORY_CATS[i] ?? "FX & AMBIENT";
+    const cat = NOVA2_CATEGORY[p.name] ?? FACTORY_CATS[i] ?? "FX & AMBIENT";
     if (!grouped[cat]) grouped[cat] = [];
     grouped[cat].push({ p, i });
   });
@@ -761,7 +762,7 @@ function PresetModal({ onSelect, onClose, userPresets = [], onLoadUser, onRename
                 </span>
                 <span style={{ fontFamily:FONT, fontWeight:600, fontSize:11,
                   color:C.dim, letterSpacing:"0.04em" }}>
-                  {FACTORY_CATS[i] ?? ""}
+                  {NOVA2_CATEGORY[p.name] ?? FACTORY_CATS[i] ?? ""}
                 </span>
               </button>
             ))

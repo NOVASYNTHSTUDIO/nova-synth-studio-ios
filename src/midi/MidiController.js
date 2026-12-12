@@ -48,7 +48,9 @@ export class MidiController {
   // ── CONNECT ───────────────────────────────────────────────────────────────
   async connect() {
     if (!navigator.requestMIDIAccess) {
-      this._status("MIDI non supportato in questo browser (usa Chrome/Edge)", "warn");
+      // iPhone/iPad: WKWebView non espone Web MIDI (serve un plugin nativo).
+      const ios = typeof navigator !== "undefined" && /iPad|iPhone|iPod/.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      this._status(ios ? "MIDI esterno non ancora disponibile su iPhone/iPad" : "MIDI non supportato in questo browser (usa Chrome/Edge)", "warn");
       return false;
     }
     try {

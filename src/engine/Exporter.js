@@ -134,30 +134,46 @@ export class Exporter {
   // ─────────────────────────────────────────────────────────────────────────────
   static toMIDI(sequencer, bpm = 120) {
     const TICKS_PER_BEAT = 480;
-    const numSteps       = sequencer.getNumSteps?.() ?? 16;
-    const stepTicks      = TICKS_PER_BEAT / 4;  // 1/16 = 1 beat / 4
+    // Uno step dura 1/subdivision di battuta (4/4): 16 → 1/16, 12 → terzine…
+    // (stessa formula di Sequencer._stepDuration). Prima era fisso a 1/16.
+    const subdiv      = sequencer.getSubdivision?.() ?? 16;
+    const stepTicks   = Math.round(TICKS_PER_BEAT * 4 / subdiv);
+    // Un passaggio del bank = master loop (subdivision × 2 step = 2 battute):
+    // è quello che si sente premendo ▶ su un bank.
+    const masterSteps = sequencer.getMasterSteps?.() ?? subdiv * 2;
 
     const trackEvents = [];  // [{tick, type, note, vel, ch}]
 
-    // ── Tracce melodiche (canale 0) ────────────────────────────────────────
-    for (let track = 0; track < 8; track++) {
-      for (let step = 0; step < numSteps; step++) {
-        const noteObj = sequencer.getSynthNote?.(track, step);
-        if (!noteObj?.active) continue;
-        const tick    = step * stepTicks;
-        const lenTick = Math.round((noteObj.lengthInSteps ?? 2) * stepTicks);
-        trackEvents.push({ tick,             type: "on",  note: noteObj.note, vel: Math.round((noteObj.vel ?? 0.8) * 127), ch: 0 });
-        trackEvents.push({ tick: tick + lenTick, type: "off", note: noteObj.note, vel: 0, ch: 0 });
+    // ── 4 tracce melodiche del bank synth attivo (canali 0-3) ─────────────
+    // FIX: prima chiamava sequencer.getSynthNote(), che non esiste — il file
+    // MIDI usciva SENZA le note delle tracce synth (solo batteria). Ora legge
+    // le note vere (accordi inclusi) e mette ogni traccia sul proprio canale,
+    // lo stesso schema che IMPORTA MIDI usa in lettura (canali 0-3 = T1-T4).
+    const bank = sequencer.getActiveSynthBank?.() ?? 0;
+    if (sequencer.getMelodicNotesAt) {
+      for (let track = 0; track < 4; track++) {
+        const trackSteps = Math.max(1, sequencer.getTrackMetaAt?.(bank, track)?.numSteps ?? 16);
+        for (let step = 0; step < masterSteps; step++) {
+          const notes = sequencer.getMelodicNotesAt(bank, track, step % trackSteps);
+          for (const noteObj of notes) {
+            if (!noteObj || noteObj.active === false) continue;
+            const tick    = step * stepTicks;
+            const lenTick = Math.max(1, Math.round((noteObj.lengthInSteps ?? 1) * stepTicks));
+            const vel     = Math.max(1, Math.min(127, Math.round((noteObj.vel ?? 0.8) * 127)));
+            trackEvents.push({ tick,                 type: "on",  note: noteObj.note, vel, ch: track });
+            trackEvents.push({ tick: tick + lenTick, type: "off", note: noteObj.note, vel: 0, ch: track });
+          }
+        }
       }
     }
 
     // ── Drum (canale 9, GM) ────────────────────────────────────────────────
     const drumBank    = sequencer.getActiveDrumBank?.() ?? 0;
-    const drumSteps   = sequencer.getNumDrumSteps?.()   ?? 16;
+    const drumSteps   = Math.max(1, sequencer.getNumDrumSteps?.() ?? 16);
     const drumPattern = sequencer.getDrumPattern?.(drumBank);
     if (drumPattern) {
-      for (let step = 0; step < drumSteps; step++) {
-        const hits = drumPattern[step];
+      for (let step = 0; step < Math.max(masterSteps, drumSteps); step++) {
+        const hits = drumPattern[step % drumSteps];
         if (!hits) continue;
         for (const [drumId, val] of Object.entries(hits)) {
           if (!val) continue;

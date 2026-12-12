@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>NOVA preset lab</title>
+<script type="importmap">{"imports":{"midi-file":"/tools/preset-lab/midi-file-stub.js"}}</script>
+</head><body>
+<script type="module">
+// Banco di prova OFFLINE: SynthEngine + SynthEffects veri dell'app, stessa
+// catena di AudioEngine (senza Leslie/limiter finale, per misurare il livello
+// "nudo" del preset). Usato da tools/preset-lab/run.mjs.
+import { SynthEngine } from "/src/engine/SynthEngine.js";
+import { SynthEffects } from "/src/engine/SynthEffects.js";
+import { FACTORY, DEFAULTS, merge } from "/src/engine/SynthPresets.js";
+
+window.FACTORY_NAMES = FACTORY.map(p => p.name);
+
+// notes: [{ midi, t, dur, vel }]
+window.renderPreset = async (name, notes, seconds, sr = 44100, over = null) => {
+  const p = FACTORY.find(x => x.name === name);
+  if (!p) throw new Error("preset non trovato: " + name);
+  const st = merge(merge(DEFAULTS, p), over);
+  // L'automazione ciclica gira su setInterval (tempo reale): offline la si
+  // spegne e si misura il caso peggiore (mix al valore pieno del knob).
+  for (const k of Object.keys(st)) if (k.endsWith("Cycle")) st[k] = 0;
+  const ctx = new OfflineAudioContext(2, Math.ceil(seconds * sr), sr);
+  ctx.resume = () => Promise.resolve(); // noteOn chiama resume(): offline non serve
+  const fx = new SynthEffects(ctx, ctx.destination);
+  const syn = new SynthEngine(ctx, fx.inputNode);
+  syn.setMaxVoices(32); syn.setPoolSize(64); syn.warmUp();
+  syn.applyState(st); fx.applyState(st);
+  for (const n of [...notes].sort((a, b) => a.t - b.t)) {
+    syn.noteOn(n.midi, st, n.vel ?? 0.8, n.t + 0.05);
+    syn.noteOff(n.midi, st, n.t + 0.05 + n.dur);
+  }
+  const buf = await ctx.startRendering();
+  const L = buf.getChannelData(0), R = buf.getChannelData(1);
+  let peak = 0, sL = 0, sR = 0, sLR = 0, sM = 0, sS = 0, nan = 0;
+  for (let i = 0; i < L.length; i++) {
+    const l = L[i], r = R[i];
+    if (!Number.isFinite(l) || !Number.isFinite(r)) { nan++; continue; }
+    peak = Math.max(peak, Math.abs(l), Math.abs(r));
+    sL += l * l; sR += r * r; sLR += l * r;
+    const m = (l + r) / 2, s = (l - r) / 2; sM += m * m; sS += s * s;
+  }
+  const rms = Math.sqrt((sL + sR) / (2 * L.length));
+  const corr = sLR / Math.sqrt(sL * sR || 1);
+  const sideRatio = Math.sqrt(sS / (sM || 1e-12));
+  // PCM 16 bit interleaved in base64 per scrivere un WAV dal lato Node
+  const i16 = new Int16Array(L.length * 2);
+  for (let i = 0; i < L.length; i++) {
+    i16[2 * i] = Math.max(-1, Math.min(1, L[i] || 0)) * 32767;
+    i16[2 * i + 1] = Math.max(-1, Math.min(1, R[i] || 0)) * 32767;
+  }
+  let bin = ""; const u8 = new Uint8Array(i16.buffer);
+  for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+  return { peak, rms, corr, sideRatio, nan, pcm: btoa(bin), sr };
+};
+window.ready = true;
+</script></body></html>
